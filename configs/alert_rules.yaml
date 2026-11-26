@@ -1,0 +1,81 @@
+rules:
+  - rule_id: RULE-INTRUSION-01
+    name: Restricted Zone Intrusion
+    event_type: zone_intrusion
+    severity: high
+    enabled: true
+    cooldown_sec: 30.0
+    require_confirmed_certainty: true
+    zones:
+      - PERIMETER_FENCE
+      - MAIN_GATE
+      - DRIVEWAY
+      - LOADING_BAY
+      - TRANSFORMER_YARD
+    categories:
+      - person
+      - vehicle
+    description: Triggers when a confirmed person or vehicle is observed inside an active restricted zone.
+
+  - rule_id: RULE-LOITER-01
+    name: Sustained Loitering Detection
+    event_type: loitering
+    severity: medium
+    enabled: true
+    cooldown_sec: 45.0
+    require_confirmed_certainty: true
+    require_restricted_zone: true
+    zones: []
+    categories:
+      - person
+      - vehicle
+    min_dwell_sec: 8.0
+    description: Triggers when a confirmed tracked object dwells in view for at least 8 seconds.
+
+  - rule_id: RULE-RECURRING-01
+    name: Recurring Visitor / Vehicle Pattern
+    event_type: recurring_visitor
+    severity: medium
+    enabled: true
+    cooldown_sec: 45.0
+    require_confirmed_certainty: true
+    zones: []
+    categories:
+      - vehicle
+      - person
+    min_recurrences: 2
+    description: Triggers when an entity re-appears across multiple distinct tracklets on a property.
+
+  - rule_id: RULE-UNATTENDED-01
+    name: Unattended Package Detection
+    event_type: unattended_object
+    severity: medium
+    enabled: true
+    cooldown_sec: 60.0
+    require_confirmed_certainty: true
+    zones: []
+    categories:
+      - package
+    min_dwell_sec: 6.0
+    description: Triggers when a confirmed package remains stationary across multiple frames.
+
+  - rule_id: RULE-TELEMETRY-01
+    name: Drone Low Battery or Fault Telemetry Anomaly
+    event_type: telemetry_anomaly
+    severity: high
+    enabled: true
+    cooldown_sec: 60.0
+    require_confirmed_certainty: false
+    min_battery_pct: 20.0
+    description: Triggers when an undocked drone reports battery below threshold or OFFLINE_FAULT state.
+
+  - rule_id: RULE-UNCERTAIN-01
+    name: Uncertain Visual Anomaly Requiring Review
+    event_type: uncertain_anomaly
+    severity: low
+    enabled: true
+    cooldown_sec: 40.0
+    require_confirmed_certainty: false
+    zones: []
+    categories: []
+    description: Flags low-light, blurry, or occluded observations for human verification without claiming confirmed intrusion.

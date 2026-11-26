@@ -1,0 +1,75 @@
+properties:
+  - property_id: PROP-ALPHA
+    name: FlytBase Logistics Yard
+    dock_origin:
+      lat: 18.5204
+      lon: 73.8567
+    zones:
+      - zone_id: DOCK_PAD
+        name: Drone Dock Pad
+        restricted: false
+        bounds:
+          min_x: -10.0
+          max_x: 10.0
+          min_y: -10.0
+          max_y: 10.0
+      - zone_id: MAIN_GATE
+        name: Main Entry Gate
+        restricted: true
+        restricted_hours: [22, 5]
+        bounds:
+          min_x: 10.0
+          max_x: 45.0
+          min_y: -15.0
+          max_y: 15.0
+      - zone_id: DRIVEWAY
+        name: Internal Access Driveway
+        restricted: true
+        restricted_hours: [22, 5]
+        bounds:
+          min_x: 10.0
+          max_x: 60.0
+          min_y: 15.0
+          max_y: 45.0
+      - zone_id: LOADING_BAY
+        name: North Loading Bay
+        restricted: true
+        restricted_hours: [20, 6]
+        bounds:
+          min_x: -50.0
+          max_x: 10.0
+          min_y: 15.0
+          max_y: 55.0
+      - zone_id: PERIMETER_FENCE
+        name: East Perimeter Fence
+        restricted: true
+        restricted_hours: [0, 23]
+        bounds:
+          min_x: 45.0
+          max_x: 90.0
+          min_y: -40.0
+          max_y: 60.0
+
+  - property_id: PROP-BETA
+    name: North Solar Substation
+    dock_origin:
+      lat: 18.5600
+      lon: 73.9100
+    zones:
+      - zone_id: DOCK_PAD
+        name: Substation Dock Pad
+        restricted: false
+        bounds:
+          min_x: -10.0
+          max_x: 10.0
+          min_y: -10.0
+          max_y: 10.0
+      - zone_id: TRANSFORMER_YARD
+        name: High Voltage Transformer Yard
+        restricted: true
+        restricted_hours: [0, 23]
+        bounds:
+          min_x: 10.0
+          max_x: 70.0
+          min_y: -30.0
+          max_y: 40.0

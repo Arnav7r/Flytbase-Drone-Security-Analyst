@@ -1,0 +1,52 @@
+# Python & Packaging
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+ENV/
+
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.secret
+*credentials*.json
+
+# Databases & Runtime Data
+data/
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+
+# Generated Temporary Videos & Extracted Frames
+*.mp4
+*.avi
+*.mov
+*.mkv
+frames/
+videos/
+
+# Testing, Coverage & Linter Caches
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+*.lcov
+
+# Local Scratch / Draft Exports & IDE
+implementation plan.pdf
+.vscode/
+.idea/
+*.log
