@@ -9,27 +9,26 @@
 ![SQLite](https://img.shields.io/badge/SQLite-WAL%20%2B%20FTS5-003B57?logo=sqlite&logoColor=white)
 ![Pytest](https://img.shields.io/badge/Pytest-39%20Passing%20(93%25%20Cov)-0A9EDC?logo=pytest&logoColor=white)
 
-An AI-powered security monitoring system for docked autonomous drones guarding fixed properties. The system processes drone telemetry and surveillance video, extracts structured visual observations through a VLM-independent `VisionAnalyzer` abstraction, maintains cross-frame context and multi-signal vehicle re-identification, evaluates configurable security rules with frame-level evidence, indexes every observation in SQLite + FTS5, and provides a grounded LangChain Security Analyst Agent via FastAPI and Streamlit.
+An AI-powered security monitoring and investigative platform for docked autonomous drones guarding fixed properties. The pipeline ingests multi-drone telemetry and MP4/AVI video, extracts frames with OpenCV quality gating, abstracts visual observation behind a VLM-independent `VisionAnalyzer`, tracks objects per `(property_id, drone_id)`, re-identifies recurring vehicles across cameras/patrols without identity over-claiming, evaluates deterministic YAML security rules with mandatory frame-level evidence, indexes observations in SQLite WAL + FTS5, and exposes a grounded LangChain Security Analyst Agent via FastAPI and Streamlit.
 
 ---
 
-## 1. Features
+## 1. Key Capabilities
 
-- **Multi-Property & Multi-Drone Data Model:** Every telemetry sample, frame, detection, entity profile, alert, and citation carries `property_id` and `drone_id`.
-- **Simulated Telemetry & Property-Zone Mapping:** Generates physically consistent docked/patrol/loitering/returning telemetry (`TelemetryGenerator`) and resolves restricted zones and active hours (`TelemetryProcessor`).
-- **OpenCV Video Ingestion & Quality Assessment:** Decodes `.mp4` and `.avi` footage (`VideoProcessor`), extracts frames by interval/stride/motion, computes Laplacian blur and brightness metrics, extracts bounding-box crops and HSV features, and handles corrupted/missing streams gracefully.
-- **Timestamp Telemetry Synchronization:** Binary-search alignment (`TelemetrySynchronizer`) partitioned strictly by `(property_id, drone_id)`.
+- **Multi-Property & Multi-Drone Isolation:** Every telemetry sample, frame, track, entity profile, alert, and citation carries explicit `property_id`, `drone_id`, and `session_id` fields (`configs/property_zones.yaml`).
+- **Telemetry & OpenCV Video Ingestion:** `TelemetryGenerator` & `TelemetryProcessor` resolve zones and active hours; `VideoProcessor` supports `.mp4`/`.avi` streams, stride/interval/motion sampling, Laplacian blur & brightness gating (`assess_frame_quality`), HSV histograms, and corrupted-frame tolerance; `TelemetrySynchronizer` aligns frames cleanly within `max_tolerance_sec`.
 - **VLM-Independent Perception (`VisionAnalyzer`):**
-  - `GeminiVisionProvider`: Uses `google-genai` structured JSON outputs (`gemini-3.8-flash` default) with exponential-backoff retries, timeouts, and SHA-256 identical-frame caching.
-  - `SimulationVisionProvider`: Zero-API-key deterministic perception over synthetic scenarios and standalone images.
-- **Cross-Frame Tracking & 8-Signal Vehicle Re-ID:** Per-drone `ObjectTracker` (`TENTATIVE -> CONFIRMED -> LOST`) paired with property-isolated `VehicleAndObjectReIdentifier` combining category, dominant colour, appearance descriptors + HSV histograms, bounding box geometry, centroid proximity, temporal plausibility, telemetry location, and composite similarity confidence (without claiming exact vehicle identity when visually ambiguous).
-- **Certainty Separation & Evidence-Based Alerts:** `classify_certainty()` separates `confirmed` detections from `uncertain` visual descriptions; `AlertEngine` evaluates YAML rules (`configs/alert_rules.yaml`) and mandates non-empty `supporting_frame_ids`, `rule_id`, `location_zone`, `confidence`, and `certainty_status`.
-- **SQLite WAL + FTS5 Historical Indexing & LangChain Agent:** Full-text search (`frames_fts`) and 5 read-only LangChain retrieval tools powering `SecurityAnalystAgent` (with independent Gemini LLM config and offline deterministic fallback).
-- **Interactive FastAPI + Streamlit Console:** REST API (`src/drone_security/api/`) and multi-tab dashboard (`dashboard/app.py`).
+  - `GeminiVisionProvider`: Calls `gemini-3.8-flash` via `google-genai` structured outputs (`_GeminiFramePayload`), exponential-backoff retries, and `classify_certainty()`.
+  - `SimulationVisionProvider`: Zero-API-key deterministic perception over 8 scenarios and standalone images.
+  - SHA-256 LRU frame caching prevents redundant inference on identical frames.
+- **Per-Drone Tracking & 8-Signal Property-Scoped Vehicle Re-ID:** `ObjectTracker` (`TENTATIVE -> CONFIRMED -> LOST`) pairs with `VehicleAndObjectReIdentifier` combining category, color compatibility, descriptors + HSV cosine similarity, bbox geometry, attenuated centroids, temporal plausibility, telemetry location, and ambiguity/evidence gating (`ambiguity_margin=0.06`).
+- **Deterministic Evidence-Based Alerting:** `AlertEngine` evaluates `configs/alert_rules.yaml` (`zone_intrusion`, `loitering`, `recurring_visitor`, `unattended_object`, `telemetry_anomaly`, `uncertain_anomaly`), enforcing non-empty `supporting_frame_ids` and routing low-light/blurred sightings safely to operator review.
+- **SQLite WAL + FTS5 & Grounded LangChain Agent:** Full-text `frames_fts` search (`porter unicode61`) and 5 read-only `@tool` wrappers power `SecurityAnalystAgent` in Gemini tool-calling or deterministic fallback mode.
+- **FastAPI Backend & Streamlit Security Console:** REST API (`src/drone_security/api/`) serving on-demand OpenCV bounding-box overlays and multi-tab interactive analysis UI (`dashboard/app.py`).
 
 ---
 
-## 2. Architecture & Technology Stack
+## 2. System Architecture & Technology Stack
 
 ```mermaid
 flowchart LR
@@ -49,160 +48,89 @@ flowchart LR
 
 | Layer | Technology |
 |---|---|
-| **Language & Validation** | Python `>= 3.11` (verified on `3.14.6`), Pydantic v2, `pydantic-settings`, PyYAML |
+| **Language & Schemas** | Python `>= 3.11` (verified on `3.14.6`), Pydantic v2, `pydantic-settings`, PyYAML |
 | **Video & Computer Vision** | OpenCV (`opencv-python-headless`), NumPy, Pillow |
 | **VLM & Agent Orchestration** | Google Gen AI SDK (`google-genai`), LangChain (`langchain`, `langchain-core`, `langchain-google-genai`) |
-| **Database & Search** | SQLite (WAL mode) + SQLite FTS5 (`porter unicode61`) |
+| **Database & Search** | SQLite (`WAL` mode + `foreign_keys=ON`) + SQLite FTS5 (`porter unicode61`) |
 | **Backend & UI** | FastAPI, Uvicorn, Streamlit, HTTPX |
-| **Testing & Quality** | Pytest, pytest-cov, Ruff, psutil |
-
-Further details: [docs/architecture.md](docs/architecture.md), [docs/prompt_design.md](docs/prompt_design.md), [docs/learning_guide.md](docs/learning_guide.md), [docs/evaluation_report.md](docs/evaluation_report.md), [docs/FINAL_PROJECT_COMPLETION_REPORT.md](docs/FINAL_PROJECT_COMPLETION_REPORT.md).
+| **Testing & Tooling** | Pytest, pytest-cov, Ruff, psutil |
 
 ---
 
-## 3. Screenshots
+## 3. Project Documentation Index
 
-### Streamlit Operator Console & Grounded LangChain Analyst
+All detailed engineering documentation—grounded strictly in the implemented modules and executed benchmarks—is available in `docs/`:
+
+- **[System Architecture & Flowcharts](docs/architecture.md):** End-to-end architecture plus Mermaid flowcharts for video ingestion, vision analysis, tracking/Re-ID, alert generation, LangChain tool flow, and sequence handoffs.
+- **[Technical Design Decisions](docs/technical_design.md):** Rationales for Gemini VLM, OpenCV, LangChain, SQLite + FTS5, IoU/centroid tracking, 8-signal Re-ID, and deterministic rule safety complementation.
+- **[Automated Testing Report](docs/testing_report.md):** Complete unit, integration, multi-drone, corrupted-video, blur/low-light, security alert, API test inventory, and `93%` coverage breakdown.
+- **[Evaluation & Scalability Benchmark Report](docs/evaluation_report.md):** Alert precision/recall (`1.0000` at `2.0s` / `0.8750` at `4.0s` ablation), Task 2 false-positive root-cause resolution, low-light uncertainty routing, and simulated 1/5/10 drone benchmarks.
+- **[Setup & Demonstration Guide](docs/setup_and_demonstration.md):** Exact Windows setup, environment variables, Gemini API configuration, FastAPI/Streamlit/CLI commands, and dashboard walkthrough.
+- **[AI Tools & Model Usage](docs/ai_tools_usage.md):** Transparent distinction between development-time AI assistance (Antigravity, Gemini models, ChatGPT) and runtime application models.
+- **[Limitations & Future Work](docs/limitations_and_future_work.md):** Technical boundaries and prioritized production roadmap.
+- Additional references: [Prompt Design](docs/prompt_design.md), [VLM Learning Guide](docs/learning_guide.md), and [Final Acceptance Report](docs/FINAL_PROJECT_COMPLETION_REPORT.md).
+
+---
+
+## 4. Dashboard Preview
 
 ![FlytBase Drone Security Analyst Dashboard](docs/screenshots/dashboard_analyst_view.png)
 
-*Live verified Streamlit console showing FastAPI connectivity, scenario runner (`recurring_vehicle_recon`), property/drone filters, grounded LangChain Analyst output, tool invocations, and expandable frame-level evidence citations.*
+*Live verified Streamlit console showing FastAPI status (`API Online`), scenario execution (`recurring_vehicle_recon`), property/drone filters, annotated OpenCV frame inspection, alerts, Re-ID entities, and grounded LangChain Analyst responses with frame citations.*
 
 ---
 
-## 4. Prerequisites
+## 5. Quick Start (Windows)
 
-- **OS:** Windows 10/11 (PowerShell)
-- **Python:** `3.11+` (tested on Python `3.14.6`)
-- **API Key (Optional):** Only required if switching from `simulation` mode to live `gemini` mode. Offline simulation and the entire automated test suite require **zero API keys**.
-
----
-
-## 5. Windows Installation Instructions
+### Install & Verify Offline (Zero API Keys Required)
 
 ```powershell
-# 1. Create and activate a virtual environment
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
-
-# 2. Install runtime, dashboard, test dependencies, and editable package (-e .)
 python -m pip install -r requirements.txt
-```
-
----
-
-## 6. Environment Configuration
-
-Copy `.env.example` to `.env`:
-
-```powershell
 Copy-Item .env.example .env
+.\.venv\Scripts\python.exe -m pytest --cov=drone_security --cov-report=term-missing
 ```
 
-Key environment variables in `.env.example`:
-- **Storage & Defaults:** `DATA_DIR=./data`, `SQLITE_DB_PATH=./data/drone_security.db`, `FRAMES_DIR=./data/frames`, `DEFAULT_PROPERTY_ID=PROP-ALPHA`, `DEFAULT_DRONE_ID=DRONE-01`
-- **Independent Vision VLM Config:** `VLM_PROVIDER=simulation` (`simulation` | `gemini`), `GEMINI_VLM_MODEL=gemini-3.8-flash`, `GEMINI_VLM_TEMPERATURE=0.1`, `GEMINI_VLM_MAX_RETRIES=3`, `VLM_CERTAINTY_THRESHOLD=0.65`
-- **Independent LangChain Analyst Config:** `AGENT_LLM_PROVIDER=simulation` (`simulation` | `gemini`), `LANGCHAIN_LLM_MODEL=gemini-3.8-flash`, `LANGCHAIN_LLM_TEMPERATURE=0.2`
+### Launch Application
 
----
-
-## 7. Gemini API Configuration (Optional Live Mode)
-
-Vision perception and the LangChain analyst LLM can be enabled independently:
-
-```env
-# Vision VLM using Gemini
-VLM_PROVIDER=gemini
-GEMINI_VLM_MODEL=gemini-3.8-flash
-GEMINI_VLM_API_KEY=your_gemini_vlm_key_here
-
-# LangChain Analyst LLM using Gemini
-AGENT_LLM_PROVIDER=gemini
-LANGCHAIN_LLM_MODEL=gemini-3.8-flash
-LANGCHAIN_GEMINI_API_KEY=your_langchain_gemini_key_here
-
-# Or set a single shared fallback key if provider-specific keys are empty:
-GEMINI_API_KEY=your_shared_gemini_key_here
-```
-
-Never commit `.env` or API keys to version control (`.env` is excluded in `.gitignore`).
-
----
-
-## 8. Database Setup
-
-No manual database migrations are needed. On startup (via FastAPI lifespan, `DroneSecurityPipeline.from_settings()`, or `SQLiteDatabase(db_path)`), the application automatically:
-1. Creates parent directories (`DATA_DIR`, `FRAMES_DIR`).
-2. Opens SQLite in `WAL` mode with `foreign_keys = ON`.
-3. Creates relational tables (`sessions`, `frames`, `entities`, `detections`, `alerts`, `alert_evidence_frames`) and the `frames_fts` (`FTS5`) virtual index.
-
----
-
-## 9. Application Startup Commands (Windows)
-
-### One-Click Startup & Shutdown Scripts (Recommended)
-
-Launch both the FastAPI backend (`8000`) and Streamlit dashboard (`8501`), verify dependencies, prevent duplicate launches, and open your browser automatically:
+**One-click Windows launcher** (starts FastAPI on `:8000`, Streamlit on `:8501`, and opens your browser):
 
 ```powershell
 .\start_project.bat
 ```
 
-- Pass `--no-browser` (`.\start_project.bat --no-browser`) to start services without opening a browser tab.
-- Stop both background processes cleanly:
+To stop both processes cleanly:
 
 ```powershell
 .\stop_project.bat
 ```
 
-### Manual Launch — FastAPI Backend (Terminal 1)
+**Or launch manually in two PowerShell terminals:**
 
 ```powershell
+# Terminal 1: FastAPI Backend (OpenAPI docs at http://127.0.0.1:8000/docs)
 .\.venv\Scripts\uvicorn.exe drone_security.api.main:app --host 127.0.0.1 --port 8000
-```
 
-OpenAPI interactive docs: `http://127.0.0.1:8000/docs`
-
-### Manual Launch — Streamlit Dashboard (Terminal 2)
-
-```powershell
+# Terminal 2: Streamlit Security Console (UI at http://127.0.0.1:8501)
 .\.venv\Scripts\streamlit.exe run dashboard/app.py --server.port 8501 --server.address 127.0.0.1
 ```
 
-Dashboard URL: `http://127.0.0.1:8501`
-
----
-
-## 10. Demonstration Instructions
-
-### Option A: Interactive Dashboard Walkthrough
-1. Start FastAPI and Streamlit using the commands above and open `http://127.0.0.1:8501`.
-2. Verify the green **API Online** badge in the sidebar.
-3. Select `recurring_vehicle_recon` (or `multi_drone_property_patrol`) and click **Run Simulated Patrol**.
-4. Scrub the **Timeline Frame** slider on the **Frames & Telemetry** tab to inspect bounding-box overlays, telemetry HUD, and quality metrics, and test the sidebar `property_id` / `drone_id` filters.
-5. Inspect evidence frame IDs and triggering rules in **Security Alerts**, recurring entities in **Recurring Entities (Re-ID)**, and run keyword queries or natural-language questions in **FTS5 Search & Analyst Agent**.
-
-### Option B: CLI End-to-End Demo
+**CLI End-to-End Demo & Quality Checks:**
 
 ```powershell
 .\.venv\Scripts\python.exe scripts/run_demo.py --scenario recurring_vehicle_recon --question "Were any recurring vehicles or zone intrusions observed?"
-```
-
-### Option C: Automated Tests, Linting & Benchmarks
-
-```powershell
-.\.venv\Scripts\python.exe -m pytest --cov=drone_security --cov-report=term-missing
-.\.venv\Scripts\python.exe -m ruff check src tests scripts dashboard
-.\.venv\Scripts\python.exe -m pip check
 .\.venv\Scripts\python.exe scripts/evaluate_pipeline.py
 .\.venv\Scripts\python.exe scripts/benchmark_scalability.py
+.\.venv\Scripts\python.exe -m ruff check src tests scripts dashboard
+.\.venv\Scripts\python.exe -m pip check
 ```
+
+See [docs/setup_and_demonstration.md](docs/setup_and_demonstration.md) for optional live Gemini API configuration (`VLM_PROVIDER=gemini`, `AGENT_LLM_PROVIDER=gemini`).
 
 ---
 
-## 11. Known Limitations
+## 6. Verification Snapshot & Known Scope Boundaries
 
-- **Live Gemini API Credentials Not Present in Current Verification Environment:** `GeminiVisionProvider` and LangChain Gemini tool-calling are verified against official `google-genai` / `langchain-google-genai` schemas and mocked clients; live remote Gemini API inference was not executed here because no API key is configured.
-- **Synthetic 2D Imagery & Simulated Benchmarks:** Synthetic scenarios use deterministic 2D OpenCV rendering, and the 1/5/10-drone scalability benchmark measures local in-process simulation + SQLite WAL throughput rather than physical drone hardware or remote VLM network latency.
-- **Axis-Aligned Property Zones & Flat-Earth Projection:** `ZoneBounds` uses axis-aligned local rectangles and tangent-plane geo projection suitable for property-scale patrols.
-- **Sequential Video Decode:** `VideoProcessor` reads frames sequentially for exact frame-index determinism across MP4/AVI codecs.
+- **Automated Tests:** `39 passed, 0 failed, 0 skipped` (`93%` coverage across `2918` statements), `ruff check` clean, `pip check` clean.
+- **Scope Boundaries:** Live Gemini API calls were not executed in the current verification environment due to absent credentials (`GeminiVisionProvider` and Gemini LangChain loops were verified via schema checks and mocks). Benchmarks (`1/5/10` drones) reflect local simulated workloads rather than physical drone links or remote VLM latency. See [docs/limitations_and_future_work.md](docs/limitations_and_future_work.md).
