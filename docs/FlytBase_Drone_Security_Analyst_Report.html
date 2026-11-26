@@ -1,0 +1,1397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FlytBase Drone Security Analyst Agent — Technical Project Report</title>
+  <style>
+    @page {
+      size: A4 portrait;
+      margin: 18mm 16mm 19mm 16mm;
+      @top-left {
+        content: "FlytBase Drone Security Analyst Agent — Technical Report";
+        font-family: "Segoe UI", Arial, sans-serif;
+        font-size: 8pt;
+        color: #64748B;
+        border-bottom: 0.5pt solid #CBD5E1;
+        padding-bottom: 3pt;
+      }
+      @top-right {
+        content: "v0.1.0 | Python 3.14";
+        font-family: "Segoe UI", Arial, sans-serif;
+        font-size: 8pt;
+        color: #64748B;
+        border-bottom: 0.5pt solid #CBD5E1;
+        padding-bottom: 3pt;
+      }
+      @bottom-left {
+        content: "https://github.com/Arnav7r/Flytbase-Drone-Security-Analyst";
+        font-family: "Segoe UI", Arial, sans-serif;
+        font-size: 8pt;
+        color: #64748B;
+        border-top: 0.5pt solid #CBD5E1;
+        padding-top: 3pt;
+      }
+      @bottom-right {
+        content: "Page " counter(page) " of " counter(pages);
+        font-family: "Segoe UI", Arial, sans-serif;
+        font-size: 8pt;
+        font-weight: 600;
+        color: #334155;
+        border-top: 0.5pt solid #CBD5E1;
+        padding-top: 3pt;
+      }
+    }
+
+    @page :first {
+      margin: 16mm 16mm 16mm 16mm;
+      @top-left { content: none; }
+      @top-right { content: none; }
+      @bottom-left { content: none; }
+      @bottom-right { content: none; }
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+      font-size: 9.6pt;
+      line-height: 1.48;
+      color: #1E293B;
+      margin: 0;
+      padding: 0;
+      background: #FFFFFF;
+    }
+
+    /* Cover Page */
+    .cover-page {
+      height: 258mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      page-break-after: always;
+      padding: 2mm 0 0 0;
+    }
+
+    .cover-banner {
+      background: linear-gradient(135deg, #0F172A 0%, #1E3A8A 62%, #0369A1 100%);
+      color: #FFFFFF;
+      padding: 13mm 12mm 12mm 12mm;
+      border-radius: 6px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.14);
+    }
+
+    .cover-tag {
+      display: inline-block;
+      font-size: 8.5pt;
+      font-weight: 700;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      color: #BAE6FD;
+      background: rgba(255, 255, 255, 0.12);
+      padding: 3pt 8pt;
+      border-radius: 3px;
+      margin-bottom: 8pt;
+    }
+
+    .cover-title {
+      font-size: 24pt;
+      font-weight: 800;
+      line-height: 1.18;
+      margin: 0 0 7pt 0;
+      letter-spacing: -0.3px;
+    }
+
+    .cover-subtitle {
+      font-size: 11pt;
+      font-weight: 400;
+      line-height: 1.42;
+      color: #E2E8F0;
+      margin: 0;
+    }
+
+    .cover-kpis {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8pt;
+      margin: 6mm 0 5mm 0;
+    }
+
+    .kpi-card {
+      background: #F8FAFC;
+      border: 1px solid #CBD5E1;
+      border-top: 3px solid #1E3A8A;
+      border-radius: 4px;
+      padding: 7pt 7pt;
+      text-align: center;
+    }
+
+    .kpi-val {
+      font-size: 14.5pt;
+      font-weight: 800;
+      color: #0F172A;
+      line-height: 1.2;
+    }
+
+    .kpi-lbl {
+      font-size: 7.5pt;
+      font-weight: 600;
+      color: #475569;
+      margin-top: 2pt;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .cover-meta-box {
+      border: 1px solid #CBD5E1;
+      border-radius: 5px;
+      overflow: hidden;
+      margin-bottom: 5mm;
+    }
+
+    .cover-meta-box h3 {
+      margin: 0;
+      padding: 5.5pt 10pt;
+      background: #F1F5F9;
+      border-bottom: 1px solid #CBD5E1;
+      font-size: 8.8pt;
+      font-weight: 700;
+      color: #0F172A;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+    }
+
+    .cover-meta-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 0;
+    }
+
+    .cover-meta-table td {
+      padding: 4.5pt 9pt;
+      border-bottom: 1px solid #E2E8F0;
+      font-size: 8.5pt;
+      vertical-align: top;
+    }
+
+    .cover-meta-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .cover-meta-table td:first-child {
+      width: 31%;
+      font-weight: 700;
+      color: #334155;
+      background: #F8FAFC;
+    }
+
+    .cover-disclaimer {
+      background: #FFFBEB;
+      border: 1px solid #FCD34D;
+      border-left: 4px solid #D97706;
+      border-radius: 4px;
+      padding: 6pt 9pt;
+      font-size: 8.2pt;
+      line-height: 1.4;
+      color: #78350F;
+    }
+
+    /* Table of Contents */
+    .toc-page {
+      page-break-after: always;
+    }
+
+    .toc-title {
+      font-size: 15.5pt;
+      font-weight: 800;
+      color: #0F172A;
+      border-bottom: 2px solid #1E3A8A;
+      padding-bottom: 4pt;
+      margin: 0 0 8pt 0;
+    }
+
+    .toc-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .toc-table td {
+      padding: 3.1pt 4pt;
+      border-bottom: 1px dotted #CBD5E1;
+      font-size: 8.9pt;
+      line-height: 1.3;
+    }
+
+    .toc-sec-num {
+      width: 32pt;
+      font-weight: 700;
+      color: #1E3A8A;
+    }
+
+    .toc-sec-pg {
+      width: 36pt;
+      text-align: right;
+      font-weight: 700;
+      color: #334155;
+    }
+
+    .toc-sub {
+      color: #64748B;
+      font-size: 8.2pt;
+      display: block;
+    }
+
+    /* Headings & Sections */
+    h2.section-heading {
+      font-size: 13.2pt;
+      font-weight: 800;
+      color: #0F172A;
+      border-bottom: 1.5pt solid #1E3A8A;
+      padding-bottom: 3pt;
+      margin: 14pt 0 7pt 0;
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+
+    .sec-num-badge {
+      color: #1E3A8A;
+      margin-right: 4pt;
+    }
+
+    h3 {
+      font-size: 10.5pt;
+      font-weight: 700;
+      color: #1E3A8A;
+      margin: 9pt 0 4pt 0;
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+
+    p {
+      margin: 0 0 6pt 0;
+      text-align: left;
+    }
+
+    ul, ol {
+      margin: 0 0 7pt 0;
+      padding-left: 16pt;
+    }
+
+    li {
+      margin-bottom: 2.5pt;
+    }
+
+    code {
+      font-family: "Cascadia Code", "Consolas", "Courier New", monospace;
+      font-size: 8.3pt;
+      background: #F1F5F9;
+      color: #0F172A;
+      padding: 0.5pt 3pt;
+      border-radius: 2.5pt;
+      border: 0.5pt solid #E2E8F0;
+    }
+
+    pre {
+      font-family: "Cascadia Code", "Consolas", "Courier New", monospace;
+      font-size: 7.9pt;
+      line-height: 1.38;
+      background: #0F172A;
+      color: #E2E8F0;
+      padding: 7pt 9pt;
+      border-radius: 4px;
+      margin: 5pt 0 8pt 0;
+      white-space: pre-wrap;
+      word-break: break-word;
+      break-inside: avoid;
+    }
+
+    /* Tables */
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 5pt 0 9pt 0;
+      font-size: 8.2pt;
+    }
+
+    table.data-table thead {
+      display: table-header-group;
+    }
+
+    table.data-table tr {
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    table.data-table th {
+      background: #1E3A8A;
+      color: #FFFFFF;
+      font-weight: 700;
+      text-align: left;
+      padding: 4.5pt 5.5pt;
+      border: 0.5pt solid #1E3A8A;
+    }
+
+    table.data-table td {
+      padding: 4pt 5.5pt;
+      border: 0.5pt solid #CBD5E1;
+      vertical-align: top;
+    }
+
+    table.data-table tbody tr:nth-child(even) {
+      background: #F8FAFC;
+    }
+
+    .num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Callouts */
+    .callout {
+      background: #F0F9FF;
+      border: 1px solid #BAE6FD;
+      border-left: 3.5px solid #0284C7;
+      border-radius: 4px;
+      padding: 6.5pt 9pt;
+      margin: 6pt 0 8pt 0;
+      font-size: 8.8pt;
+      break-inside: avoid;
+    }
+
+    .callout-warn {
+      background: #FFFBEB;
+      border: 1px solid #FDE68A;
+      border-left: 3.5px solid #D97706;
+      border-radius: 4px;
+      padding: 6.5pt 9pt;
+      margin: 6pt 0 8pt 0;
+      font-size: 8.8pt;
+      break-inside: avoid;
+    }
+
+    /* Figures & Diagrams */
+    .figure-box {
+      border: 1px solid #CBD5E1;
+      border-radius: 5px;
+      padding: 6pt;
+      margin: 6pt 0 9pt 0;
+      background: #FFFFFF;
+      text-align: center;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .figure-box svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .figure-box img {
+      max-width: 100%;
+      max-height: 112mm;
+      height: auto;
+      border: 0.5pt solid #CBD5E1;
+      border-radius: 3px;
+    }
+
+    .figure-caption {
+      font-size: 8pt;
+      color: #475569;
+      font-style: italic;
+      margin-top: 4pt;
+      text-align: center;
+    }
+
+    .page-break {
+      page-break-before: always;
+      break-before: page;
+    }
+  </style>
+</head>
+<body>
+
+<!-- ==================== COVER PAGE ==================== -->
+<div class="cover-page">
+  <div>
+    <div class="cover-banner">
+      <div class="cover-tag">FlytBase AI Engineer Assignment — Final Technical Report</div>
+      <h1 class="cover-title">Drone Security Analyst Agent</h1>
+      <p class="cover-subtitle">
+        Modular Multi-Property &amp; Multi-Drone Aerial Surveillance Pipeline Combining OpenCV Ingestion,
+        VLM-Independent Perception, 8-Signal Vehicle Re-Identification, Deterministic Security Rule Guardrails,
+        SQLite WAL + FTS5 Indexing, and a Grounded LangChain Conversational Analyst
+      </p>
+    </div>
+
+    <div class="cover-kpis">
+      <div class="kpi-card">
+        <div class="kpi-val">39 / 39</div>
+        <div class="kpi-lbl">Tests Passing (0 Fail)</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-val">93%</div>
+        <div class="kpi-lbl">Code Coverage (2,918 Stmts)</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-val">0.8889 &rarr; 1.00</div>
+        <div class="kpi-lbl">Precision (Pre/Post Fix)</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-val">1.0000</div>
+        <div class="kpi-lbl">Scenario Alert Recall</div>
+      </div>
+    </div>
+
+    <div class="cover-meta-box">
+      <h3>Document &amp; Repository Metadata</h3>
+      <table class="cover-meta-table">
+        <tr><td>Project Name</td><td>FlytBase Drone Security Analyst Agent (<code>drone-security-analyst</code> v0.1.0)</td></tr>
+        <tr><td>GitHub Repository</td><td><code>https://github.com/Arnav7r/Flytbase-Drone-Security-Analyst</code> (Branch: <code>main</code>, Commit: <code>5d68932</code>)</td></tr>
+        <tr><td>Author</td><td>Arnav Rai</td></tr>
+        <tr><td>Verification Platform</td><td>Windows 11 / PowerShell, Python <code>3.14.6</code> (<code>.venv</code>), <code>58</code> Python files (<code>9,055</code> LOC)</td></tr>
+        <tr><td>Core Technology Stack</td><td>Pydantic <code>2.14.4</code>, OpenCV <code>5.1.0.95</code>, <code>google-genai 3.6.1</code>, LangChain <code>1.5.2</code>, SQLite WAL + FTS5, FastAPI <code>0.165.0</code>, Streamlit <code>1.67.0</code></td></tr>
+        <tr><td>Default Execution Mode</td><td>Offline Deterministic Simulation (<code>VLM_PROVIDER=simulation</code>, <code>AGENT_LLM_PROVIDER=simulation</code>, zero API keys)</td></tr>
+        <tr><td>Optional Live AI Mode</td><td>Independent <code>gemini-3.8-flash</code> VLM &amp; LangChain LLM (<code>gemini</code> mode via <code>.env</code>)</td></tr>
+        <tr><td>Report Date</td><td>November 26, 2026</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="cover-disclaimer">
+    <strong>Engineering Evidence &amp; Integrity Notice:</strong> Every metric, module name, configuration threshold,
+    test count, coverage figure, and benchmark in this report was measured directly from executed project scripts
+    (<code>pytest --cov</code>, <code>ruff</code>, <code>pip check</code>, <code>scripts/evaluate_pipeline.py</code>,
+    <code>scripts/benchmark_scalability.py</code>) and live FastAPI/Streamlit verification. Live external Gemini API
+    inference was not executed because no remote API credentials were configured; mocked SDK tests verify schema
+    compliance and retry behavior, while throughput benchmarks explicitly measure simulated workloads.
+  </div>
+</div>
+
+<!-- ==================== TABLE OF CONTENTS ==================== -->
+<div class="toc-page">
+  <h2 class="toc-title">Table of Contents</h2>
+  <table class="toc-table">
+    <tr><td class="toc-sec-num">1.</td><td><strong>Executive Summary</strong><span class="toc-sub">Assignment deliverables, core pipeline capabilities, and headline quality &amp; verification metrics</span></td><td class="toc-sec-pg">3</td></tr>
+    <tr><td class="toc-sec-num">2.</td><td><strong>Problem Statement &amp; Assignment Objectives</strong><span class="toc-sub">Docked autonomous drone security requirements, constraints, and failure modes addressed</span></td><td class="toc-sec-pg">3</td></tr>
+    <tr><td class="toc-sec-num">3.</td><td><strong>System Architecture Overview &amp; Core Design Principles</strong><span class="toc-sub">Layered boundary isolation, tenant/drone partitioning, and Overall Architecture Diagram</span></td><td class="toc-sec-pg">3</td></tr>
+    <tr><td class="toc-sec-num">4.</td><td><strong>Repository Structure &amp; Module Inventory</strong><span class="toc-sub">Complete file organization across 78 tracked artifacts (43 source modules, 11 test suites, 11 docs)</span></td><td class="toc-sec-pg">4</td></tr>
+    <tr><td class="toc-sec-num">5.</td><td><strong>Configuration Management &amp; Pydantic Domain Schemas</strong><span class="toc-sub">Independent VLMConfig/AgentLLMConfig environment loading and strict data contracts</span></td><td class="toc-sec-pg">5</td></tr>
+    <tr><td class="toc-sec-num">6.</td><td><strong>Telemetry Simulation &amp; Property-Zone Mapping</strong><span class="toc-sub">Multi-property YAML bounds, active restricted hours, local/geo tangent projection, and scenarios</span></td><td class="toc-sec-pg">5</td></tr>
+    <tr><td class="toc-sec-num">7.</td><td><strong>Video Ingestion, Quality Gating &amp; Telemetry Synchronization</strong><span class="toc-sub">MP4/AVI decoding, blur/low-light metrics, HSV crops, bisect sync, and Ingestion Flowchart</span></td><td class="toc-sec-pg">6</td></tr>
+    <tr><td class="toc-sec-num">8.</td><td><strong>Vision Provider Abstraction &amp; Gemini VLM Integration</strong><span class="toc-sub">VisionAnalyzer contract, SHA-256 frame caching, retries, certainty gating, and Vision Flowchart</span></td><td class="toc-sec-pg">6</td></tr>
+    <tr><td class="toc-sec-num">9.</td><td><strong>Prompt Engineering &amp; Anti-Hallucination Guardrails</strong><span class="toc-sub">Stateless observation rules, no ID invention, structured JSON schema, and analyst constraints</span></td><td class="toc-sec-pg">7</td></tr>
+    <tr><td class="toc-sec-num">10.</td><td><strong>Cross-Frame Context &amp; Short-Term Object Tracking</strong><span class="toc-sub">Sliding-window memory, IoU/centroid/attribute matching, TENTATIVE/CONFIRMED/LOST lifecycles</span></td><td class="toc-sec-pg">7</td></tr>
+    <tr><td class="toc-sec-num">11.</td><td><strong>Multi-Signal Vehicle &amp; Object Re-Identification (Re-ID)</strong><span class="toc-sub">8-signal property-isolated scoring, HSV histogram EMA, ambiguity margin, and Context/Re-ID Flowchart</span></td><td class="toc-sec-pg">8</td></tr>
+    <tr><td class="toc-sec-num">12.</td><td><strong>Deterministic Security Alert Engine &amp; Evidence Linkage</strong><span class="toc-sub">YAML rule schema, 6 rule types, cooldown suppression, mandatory frame IDs, and Alert Flowchart</span></td><td class="toc-sec-pg">8</td></tr>
+    <tr><td class="toc-sec-num">13.</td><td><strong>SQLite WAL Storage &amp; FTS5 Historical Indexing</strong><span class="toc-sub">Relational schema, alert evidence join table, Porter-stemmed FTS5 virtual index, batched commits</span></td><td class="toc-sec-pg">9</td></tr>
+    <tr><td class="toc-sec-num">14.</td><td><strong>LangChain Historical Analyst Agent &amp; End-to-End Flow</strong><span class="toc-sub">Five read-only retrieval tools, Gemini tool loop vs. offline fallback, Agent Flowchart &amp; Sequence Diagram</span></td><td class="toc-sec-pg">10</td></tr>
+    <tr><td class="toc-sec-num">15.</td><td><strong>FastAPI REST Service &amp; Streamlit Operator Console</strong><span class="toc-sub">10 REST endpoints, OpenCV bounding-box overlays, multi-tab UI, and live console screenshot</span></td><td class="toc-sec-pg">10</td></tr>
+    <tr><td class="toc-sec-num">16.</td><td><strong>Engineering Design Decisions &amp; Architectural Tradeoffs</strong><span class="toc-sub">Technical rationales for Gemini, OpenCV, LangChain, SQLite+FTS5, IoU/centroid, Re-ID, and rule guardrails</span></td><td class="toc-sec-pg">11</td></tr>
+    <tr><td class="toc-sec-num">17.</td><td><strong>AI Tools Usage &amp; Engineering Responsibility Disclosure</strong><span class="toc-sub">Antigravity, Gemini models, ChatGPT vs. runtime AI modules, with strict provenance boundaries</span></td><td class="toc-sec-pg">12</td></tr>
+    <tr><td class="toc-sec-num">18.</td><td><strong>Automated Testing, Linting &amp; Code Coverage Analysis</strong><span class="toc-sub">39 passing tests, 93% coverage across 42 modules, Ruff/pip verification, failure &amp; blur coverage</span></td><td class="toc-sec-pg">12</td></tr>
+    <tr><td class="toc-sec-num">19.</td><td><strong>Evaluation Results, False-Positive Root Cause &amp; Scalability Benchmarks</strong><span class="toc-sub">0.8889 &rarr; 1.0000 precision fix, 4s sampling ablation, low-light uncertainty, 1/5/10-drone chart &amp; metrics</span></td><td class="toc-sec-pg">13</td></tr>
+    <tr><td class="toc-sec-num">20.</td><td><strong>Limitations, Future Work, Windows Setup &amp; References</strong><span class="toc-sub">Synthetic/API limitations, P0–P3 roadmap, exact Windows setup commands, official tech references</span></td><td class="toc-sec-pg">15</td></tr>
+  </table>
+</div>
+
+<!-- ==================== SECTION 1 & 2 ==================== -->
+<h2 class="section-heading"><span class="sec-num-badge">1.</span> Executive Summary</h2>
+<p>
+  The <strong>Drone Security Analyst Agent</strong> is a full-stack, multi-drone surveillance analytics platform built for
+  docked autonomous patrol drones safeguarding fixed physical properties. Rather than delegating security decisions to
+  a monolithic Vision Language Model (VLM) prompt, the system enforces a modular, typed pipeline that separates
+  <em>stateless visual perception</em> from <em>deterministic state tracking</em>, <em>property-scoped vehicle re-identification</em>,
+  <em>auditable alert rule evaluation</em>, <em>indexed persistence</em>, and <em>grounded conversational investigation</em>.
+</p>
+<p>
+  Across eight sequential engineering phases, the project delivers <code>58</code> Python files totaling <code>9,055</code>
+  lines of code alongside declarative YAML rule/zone configurations, automated evaluation and scalability harnesses,
+  Windows batch launch scripts, a FastAPI backend, and an interactive Streamlit security console. All pipeline stages run
+  end-to-end in offline deterministic simulation mode with zero API keys while supporting one-line environment switching
+  to live <code>gemini-3.8-flash</code> VLM perception and LangChain tool-calling analysis.
+</p>
+<ul>
+  <li><strong>Verification Quality:</strong> All <code>39</code> automated unit and integration tests pass (<code>0 failed, 0 skipped</code>) at <code>93%</code> total statement coverage (<code>2,918</code> statements), with clean <code>ruff check</code> and <code>pip check</code>.</li>
+  <li><strong>Alert Precision &amp; False-Positive Resolution:</strong> Initial evaluation across 8 deterministic scenarios measured alert precision at <code>0.8889</code> (<code>TP=8, FP=1</code>) and recall at <code>1.0000</code> due to an unkeyed multi-drone manifest in <code>SimulationVisionProvider</code>; fixing manifest partitioning raised precision to <code>1.0000</code> (<code>TP=8, FP=0, FN=0</code>) without relaxing security rules.</li>
+  <li><strong>Simulated Multi-Drone Scalability:</strong> Batched SQLite WAL + FTS5 writes sustain <code>1,491.95</code>, <code>1,585.99</code>, and <code>1,127.70</code> frames/s across <code>1</code>, <code>5</code>, and <code>10</code> simulated drones with peak Python heap under <code>1.39 MB</code>.</li>
+</ul>
+
+<h2 class="section-heading"><span class="sec-num-badge">2.</span> Problem Statement &amp; Assignment Objectives</h2>
+<p>
+  Autonomous docked drone hubs (such as FlytBase industrial logistics yards and remote substations) generate paired telemetry
+  and camera streams across recurring perimeter sweeps, gate approaches, and incident investigations. Turning raw streams into
+  trustworthy security intelligence presents five core engineering challenges:
+</p>
+<ol>
+  <li><strong>Telemetry–Video Misalignment &amp; Stream Failures:</strong> Drone GPS/local pose, dock status, battery %, and camera frame indices arrive on asynchronous clocks and can suffer codecs, empty files, mid-stream corruption, motion blur, or night under-exposure.</li>
+  <li><strong>VLM Hallucination &amp; Identity Invention:</strong> Left unconstrained, multimodal models assign unstable track labels (e.g., calling a returning car a different entity or fabricating unreadable license plates) and emit uncalibrated confidence scores during poor visibility.</li>
+  <li><strong>Cross-Drone Continuity Without Cross-Site Leakage:</strong> When <code>DRONE-01</code> spots a pickup at a main gate and <code>DRONE-02</code> later spots it at a loading bay on the same site (<code>PROP-ALPHA</code>), the system must link them cautiously while isolating sightings on unrelated sites (<code>PROP-BETA</code>).</li>
+  <li><strong>False Intrusion Storms vs. Uncertain Sightings:</strong> Dark or blurred silhouettes should not trigger high-severity intrusion alerts, yet operators still require low-severity review notifications with preserved frame evidence.</li>
+  <li><strong>Searchable Historical Audit &amp; Grounded QA:</strong> Security analysts must query alerts, entity timelines, and keyword descriptions (e.g., <em>"dark_blue sedan near MAIN_GATE"</em>) with verifiable <code>frame_id</code> and ISO-8601 timestamp citations.</li>
+</ol>
+
+<!-- ==================== SECTION 3 ==================== -->
+<h2 class="section-heading"><span class="sec-num-badge">3.</span> System Architecture Overview &amp; Core Design Principles</h2>
+<p>
+  The platform executes as a strongly typed DAG of decoupled components communicating exclusively through Pydantic v2 schemas
+  defined in <code>src/drone_security/schemas/</code>. Five foundational invariants govern the codebase:
+</p>
+<ul>
+  <li><strong>VLM-Independent Architecture:</strong> No downstream module (<code>pipeline</code>, <code>context</code>, <code>alerts</code>, <code>storage</code>, <code>api</code>, or <code>agent</code>) imports <code>google-genai</code>; all visual perception flows through the abstract <code>VisionAnalyzer</code> class.</li>
+  <li><strong>Strict Identity Separation:</strong> <code>RawDetection</code> omits <code>track_id</code> and <code>entity_id</code> completely; Python deterministic algorithms own all temporal object linking.</li>
+  <li><strong>Multi-Property &amp; Multi-Drone Partitioning:</strong> Ingestion synchronization and <code>ObjectTracker</code> partition state by <code>(property_id, drone_id)</code>, while <code>VehicleAndObjectReIdentifier</code> partitions state by <code>property_id</code>.</li>
+  <li><strong>Mandatory Evidence Linkage:</strong> Pydantic validation and the <code>alert_evidence_frames</code> relational join table reject alerts missing <code>supporting_frame_ids</code>, <code>rule_id</code>, or certainty metadata.</li>
+  <li><strong>Independent Model Provisioning:</strong> <code>VLMConfig</code> and <code>AgentLLMConfig</code> resolve API keys, model IDs, temperatures, and provider modes separately.</li>
+</ul>
+
+<div class="figure-box">
+  <svg viewBox="0 0 880 310" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Overall System Architecture">
+    <defs>
+      <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155" />
+      </marker>
+    </defs>
+    <!-- Stage Backgrounds -->
+    <rect x="8" y="10" width="202" height="215" rx="6" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.2"/>
+    <text x="18" y="28" font-size="10.5" font-weight="700" fill="#1E3A8A">1. INGESTION &amp; SYNC</text>
+    <rect x="224" y="10" width="196" height="215" rx="6" fill="#F0F9FF" stroke="#38BDF8" stroke-width="1.2"/>
+    <text x="234" y="28" font-size="10.5" font-weight="700" fill="#0369A1">2. VISION PERCEPTION</text>
+    <rect x="434" y="10" width="212" height="215" rx="6" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.2"/>
+    <text x="444" y="28" font-size="10.5" font-weight="700" fill="#1E3A8A">3. CONTEXT, RE-ID &amp; ALERTS</text>
+    <rect x="660" y="10" width="212" height="215" rx="6" fill="#EEF2FF" stroke="#6366F1" stroke-width="1.2"/>
+    <text x="670" y="28" font-size="10.5" font-weight="700" fill="#312E81">4. STORAGE, AGENT &amp; UI</text>
+
+    <!-- Bottom Config Bar -->
+    <rect x="8" y="242" width="864" height="58" rx="6" fill="#FFFBEB" stroke="#F59E0B" stroke-width="1.2"/>
+    <text x="20" y="261" font-size="10" font-weight="700" fill="#92400E">CONFIGURATION &amp; ISOLATION CONTRACTS</text>
+    <rect x="20" y="268" width="265" height="24" rx="4" fill="#FFFFFF" stroke="#D97706"/>
+    <text x="152" y="284" text-anchor="middle" font-size="9.2" fill="#1E293B">configs/property_zones.yaml (PROP-ALPHA / PROP-BETA)</text>
+    <rect x="302" y="268" width="265" height="24" rx="4" fill="#FFFFFF" stroke="#D97706"/>
+    <text x="434" y="284" text-anchor="middle" font-size="9.2" fill="#1E293B">configs/alert_rules.yaml (6 YAML Rules + Cooldowns)</text>
+    <rect x="584" y="268" width="276" height="24" rx="4" fill="#FFFFFF" stroke="#D97706"/>
+    <text x="722" y="284" text-anchor="middle" font-size="9.2" fill="#1E293B">.env / AppSettings (VLMConfig + AgentLLMConfig)</text>
+
+    <!-- Boxes Stage 1 -->
+    <rect x="18" y="42" width="182" height="44" rx="4" fill="#FFFFFF" stroke="#1E3A8A"/>
+    <text x="109" y="60" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0F172A">VideoProcessor (OpenCV)</text>
+    <text x="109" y="75" text-anchor="middle" font-size="8.3" fill="#475569">MP4/AVI, Blur &amp; Brightness</text>
+
+    <rect x="18" y="100" width="182" height="44" rx="4" fill="#FFFFFF" stroke="#1E3A8A"/>
+    <text x="109" y="118" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0F172A">TelemetryProcessor</text>
+    <text x="109" y="133" text-anchor="middle" font-size="8.3" fill="#475569">Zone Bounds &amp; Restricted Hours</text>
+
+    <rect x="18" y="160" width="182" height="50" rx="4" fill="#1E3A8A"/>
+    <text x="109" y="180" text-anchor="middle" font-size="9.5" font-weight="700" fill="#FFFFFF">TelemetrySynchronizer</text>
+    <text x="109" y="195" text-anchor="middle" font-size="8.3" fill="#E2E8F0">Per (property_id, drone_id)</text>
+
+    <!-- Boxes Stage 2 -->
+    <rect x="234" y="42" width="176" height="44" rx="4" fill="#FFFFFF" stroke="#0284C7"/>
+    <text x="322" y="60" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0F172A">VisionAnalyzer + LRU Cache</text>
+    <text x="322" y="75" text-anchor="middle" font-size="8.3" fill="#475569">SHA-256 Digest Deduplication</text>
+
+    <rect x="234" y="100" width="84" height="50" rx="4" fill="#FFFFFF" stroke="#0284C7"/>
+    <text x="276" y="121" text-anchor="middle" font-size="8.8" font-weight="700" fill="#0F172A">Gemini VLM</text>
+    <text x="276" y="135" text-anchor="middle" font-size="7.8" fill="#475569">google-genai</text>
+
+    <rect x="326" y="100" width="84" height="50" rx="4" fill="#FFFFFF" stroke="#0284C7"/>
+    <text x="368" y="121" text-anchor="middle" font-size="8.8" font-weight="700" fill="#0F172A">Simulation</text>
+    <text x="368" y="135" text-anchor="middle" font-size="7.8" fill="#475569">Deterministic</text>
+
+    <rect x="234" y="164" width="176" height="46" rx="4" fill="#0284C7"/>
+    <text x="322" y="183" text-anchor="middle" font-size="9.5" font-weight="700" fill="#FFFFFF">classify_certainty()</text>
+    <text x="322" y="198" text-anchor="middle" font-size="8.3" fill="#E0F2FE">confirmed vs. uncertain</text>
+
+    <!-- Boxes Stage 3 -->
+    <rect x="444" y="42" width="192" height="44" rx="4" fill="#FFFFFF" stroke="#1E3A8A"/>
+    <text x="540" y="60" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0F172A">ObjectTracker (Per Drone)</text>
+    <text x="540" y="75" text-anchor="middle" font-size="8.3" fill="#475569">IoU + Centroid + Attribute</text>
+
+    <rect x="444" y="100" width="192" height="50" rx="4" fill="#FFFFFF" stroke="#1E3A8A"/>
+    <text x="540" y="119" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0F172A">Vehicle &amp; Object Re-ID</text>
+    <text x="540" y="134" text-anchor="middle" font-size="8.3" fill="#475569">8-Signal Property-Isolated Score</text>
+
+    <rect x="444" y="164" width="192" height="46" rx="4" fill="#1E3A8A"/>
+    <text x="540" y="183" text-anchor="middle" font-size="9.5" font-weight="700" fill="#FFFFFF">AlertEngine (YAML Rules)</text>
+    <text x="540" y="198" text-anchor="middle" font-size="8.3" fill="#E2E8F0">Evidence Frame IDs Enforced</text>
+
+    <!-- Boxes Stage 4 -->
+    <rect x="670" y="42" width="192" height="48" rx="4" fill="#FFFFFF" stroke="#4338CA"/>
+    <text x="766" y="60" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0F172A">SQLite WAL + FTS5</text>
+    <text x="766" y="75" text-anchor="middle" font-size="8.3" fill="#475569">frames_fts + alert_evidence_frames</text>
+
+    <rect x="670" y="104" width="192" height="48" rx="4" fill="#FFFFFF" stroke="#4338CA"/>
+    <text x="766" y="122" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0F172A">SecurityAnalystAgent</text>
+    <text x="766" y="137" text-anchor="middle" font-size="8.3" fill="#475569">LangChain + 5 Read-Only Tools</text>
+
+    <rect x="670" y="166" width="192" height="44" rx="4" fill="#4338CA"/>
+    <text x="766" y="184" text-anchor="middle" font-size="9.5" font-weight="700" fill="#FFFFFF">FastAPI (:8000) + Streamlit (:8501)</text>
+    <text x="766" y="199" text-anchor="middle" font-size="8.3" fill="#E0E7FF">REST Endpoints &amp; Live Console</text>
+
+    <!-- Arrows -->
+    <line x1="109" y1="86" x2="109" y2="98" stroke="#334155" stroke-width="1.3" marker-end="url(#arr)"/>
+    <line x1="109" y1="144" x2="109" y2="158" stroke="#334155" stroke-width="1.3" marker-end="url(#arr)"/>
+    <path d="M 200 185 L 216 185 L 216 64 L 232 64" fill="none" stroke="#334155" stroke-width="1.4" marker-end="url(#arr)"/>
+    <line x1="276" y1="86" x2="276" y2="98" stroke="#334155" stroke-width="1.2" marker-end="url(#arr)"/>
+    <line x1="368" y1="86" x2="368" y2="98" stroke="#334155" stroke-width="1.2" marker-end="url(#arr)"/>
+    <line x1="276" y1="150" x2="276" y2="162" stroke="#334155" stroke-width="1.2" marker-end="url(#arr)"/>
+    <line x1="368" y1="150" x2="368" y2="162" stroke="#334155" stroke-width="1.2" marker-end="url(#arr)"/>
+    <path d="M 410 187 L 426 187 L 426 64 L 442 64" fill="none" stroke="#334155" stroke-width="1.4" marker-end="url(#arr)"/>
+    <line x1="540" y1="86" x2="540" y2="98" stroke="#334155" stroke-width="1.3" marker-end="url(#arr)"/>
+    <line x1="540" y1="150" x2="540" y2="162" stroke="#334155" stroke-width="1.3" marker-end="url(#arr)"/>
+    <path d="M 636 187 L 652 187 L 652 66 L 668 66" fill="none" stroke="#334155" stroke-width="1.4" marker-end="url(#arr)"/>
+    <line x1="766" y1="90" x2="766" y2="102" stroke="#334155" stroke-width="1.3" marker-end="url(#arr)"/>
+    <line x1="766" y1="152" x2="766" y2="164" stroke="#334155" stroke-width="1.3" marker-end="url(#arr)"/>
+  </svg>
+  <div class="figure-caption">Figure 1: Overall layered system architecture showing strict boundaries across ingestion, perception, context/Re-ID, alerting, persistence, and UI.</div>
+</div>
+
+<!-- ==================== SECTION 4 & 5 ==================== -->
+<h2 class="section-heading"><span class="sec-num-badge">4.</span> Repository Structure &amp; Module Inventory</h2>
+<p>
+  The committed repository contains <code>78</code> tracked files cleanly separated into application packages, declarative
+  YAML rules, unit/integration test suites, evaluation scripts, Windows launchers, and technical documentation. Runtime artifacts
+  (<code>.venv/</code>, <code>.env</code>, <code>data/</code>, SQLite WAL files, <code>.coverage</code>, caches) are excluded via <code>.gitignore</code>.
+</p>
+<table class="data-table">
+  <thead>
+    <tr><th>Directory / Scope</th><th class="num">Files</th><th>Key Modules &amp; Responsibilities</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>src/drone_security/</code> (Core)</td><td class="num">4</td><td><code>config.py</code> (Pydantic Settings), <code>exceptions.py</code>, <code>logging_utils.py</code>, <code>__init__.py</code></td></tr>
+    <tr><td><code>src/drone_security/schemas/</code></td><td class="num">7</td><td>Typed contracts: <code>telemetry.py</code>, <code>ingestion.py</code>, <code>vision.py</code>, <code>tracking.py</code>, <code>alerts.py</code>, <code>agent.py</code></td></tr>
+    <tr><td><code>src/drone_security/simulation/</code></td><td class="num">4</td><td><code>scenarios.py</code> (8 scenarios), <code>telemetry_gen.py</code> (waypoint synthesis), <code>video_gen.py</code> (MP4/AVI renderer)</td></tr>
+    <tr><td><code>src/drone_security/ingestion/</code></td><td class="num">4</td><td><code>telemetry_processor.py</code>, <code>video_processor.py</code>, <code>synchronizer.py</code></td></tr>
+    <tr><td><code>src/drone_security/vision/</code></td><td class="num">6</td><td><code>base.py</code>, <code>factory.py</code>, <code>gemini_vision_provider.py</code>, <code>sim_vision_provider.py</code>, <code>prompts.py</code></td></tr>
+    <tr><td><code>src/drone_security/context/</code></td><td class="num">4</td><td><code>tracker.py</code>, <code>reid.py</code>, <code>manager.py</code></td></tr>
+    <tr><td><code>src/drone_security/alerts/</code></td><td class="num">3</td><td><code>rules_loader.py</code>, <code>engine.py</code></td></tr>
+    <tr><td><code>src/drone_security/storage/</code></td><td class="num">3</td><td><code>database.py</code> (SQLite WAL + FTS5 DDL), <code>repository.py</code> (CRUD + batched writes + search)</td></tr>
+    <tr><td><code>src/drone_security/agent/</code></td><td class="num">3</td><td><code>tools.py</code> (5 read-only LangChain tools), <code>analyst_agent.py</code> (Gemini + simulation planner)</td></tr>
+    <tr><td><code>src/drone_security/pipeline/</code> &amp; <code>api/</code></td><td class="num">5</td><td><code>pipeline/runner.py</code> (<code>DroneSecurityPipeline</code>), <code>api/main.py</code>, <code>api/routes.py</code></td></tr>
+    <tr><td><code>dashboard/</code> &amp; <code>scripts/</code> &amp; <code>configs/</code></td><td class="num">6</td><td><code>dashboard/app.py</code>, <code>run_demo.py</code>, <code>evaluate_pipeline.py</code>, <code>benchmark_scalability.py</code>, 2 YAML configs</td></tr>
+    <tr><td><code>tests/</code> (Unit + Integration)</td><td class="num">11</td><td><code>conftest.py</code>, 6 unit test modules (32 tests), 4 integration test modules (7 tests)</td></tr>
+    <tr><td><code>docs/</code> &amp; Root Configs</td><td class="num">18</td><td>11 docs/screenshot artifacts + <code>README.md</code>, <code>.env.example</code>, <code>.gitignore</code>, <code>pyproject.toml</code>, <code>requirements.txt</code>, <code>*.bat</code></td></tr>
+  </tbody>
+</table>
+
+<h2 class="section-heading"><span class="sec-num-badge">5.</span> Configuration Management &amp; Pydantic Domain Schemas</h2>
+<p>
+  <code>src/drone_security/config.py</code> defines three nested <code>pydantic_settings.BaseSettings</code> models reading from environment variables and <code>.env</code>:
+  <code>VLMConfig</code> (aliases <code>VLM_PROVIDER</code>, <code>GEMINI_VLM_MODEL</code>, <code>GEMINI_VLM_API_KEY</code>, temperature <code>0.1</code>, timeout <code>30.0s</code>, max retries <code>3</code>, certainty threshold <code>0.65</code>, LRU frame cache <code>256</code>),
+  <code>AgentLLMConfig</code> (aliases <code>AGENT_LLM_PROVIDER</code>, <code>LANGCHAIN_LLM_MODEL</code>, <code>LANGCHAIN_GEMINI_API_KEY</code>, temperature <code>0.2</code>), and
+  <code>AppSettings</code> (runtime directories, YAML paths, default property/drone IDs, shared <code>GEMINI_API_KEY</code> fallback). Both <code>resolve_api_key()</code> methods return <code>None</code> in <code>simulation</code> mode and raise structured <code>ConfigurationError</code> exceptions only when <code>gemini</code> mode is selected without a resolved key.
+</p>
+<p>
+  Domain validation across <code>src/drone_security/schemas/</code> enforces structural invariants before records enter downstream logic:
+  <code>BoundingBox</code> requires normalized coordinates <code>0.0 &le; ymin &lt; ymax &le; 1.0</code> and <code>0.0 &le; xmin &lt; xmax &le; 1.0</code>;
+  <code>DroneTelemetry</code> enforces <code>0 &le; battery_pct &le; 100</code>, <code>altitude_m &ge; 0</code>, and <code>-90 &le; gimbal_pitch_deg &le; 30</code>;
+  <code>SecurityAlert</code> rejects empty <code>supporting_frame_ids</code> via validator; and <code>RawDetection</code> physically omits tracking/entity identity fields.
+</p>
+
+<!-- ==================== SECTION 6 & 7 ==================== -->
+<h2 class="section-heading"><span class="sec-num-badge">6.</span> Telemetry Simulation &amp; Property-Zone Mapping</h2>
+<p>
+  <code>TelemetryProcessor</code> (<code>src/drone_security/ingestion/telemetry_processor.py</code>) loads multi-property definitions from <code>configs/property_zones.yaml</code> via <code>PropertyZoneConfig</code>, rejecting duplicate <code>property_id</code> entries with <code>ConfigurationError</code>. Each property defines a <code>dock_origin</code> geographic anchor (<code>lat</code>, <code>lon</code>) and named <code>ZoneConfig</code> regions with axis-aligned local meter bounds (<code>ZoneBounds</code>) and optional <code>restricted_hours</code> (supporting overnight wrap-around spans such as <code>[22, 5]</code> or <code>[20, 6]</code>).
+</p>
+<table class="data-table">
+  <thead>
+    <tr><th>Property ID</th><th>Facility Name</th><th>Configured Zones</th><th>Restricted Hours (UTC)</th><th>X / Y Bounds (m)</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>PROP-ALPHA</code></td><td>FlytBase Logistics Yard</td><td><code>DOCK_PAD</code> (unrestricted), <code>MAIN_GATE</code>, <code>DRIVEWAY</code>, <code>LOADING_BAY</code>, <code>PERIMETER_FENCE</code></td><td>Gate/Driveway 22–05; Bay 20–06; Fence 00–23</td><td>X: -50..90 / Y: -40..60</td></tr>
+    <tr><td><code>PROP-BETA</code></td><td>North Solar Substation</td><td><code>DOCK_PAD</code> (unrestricted), <code>TRANSFORMER_YARD</code></td><td>Transformer Yard 00–23</td><td>X: -10..70 / Y: -30..40</td></tr>
+  </tbody>
+</table>
+<p>
+  <code>TelemetryGenerator</code> (<code>src/drone_security/simulation/telemetry_gen.py</code>) synthesizes physically continuous patrol streams from ordered <code>Waypoint</code> segments (<code>DOCKED_CHARGING</code> &rarr; <code>LAUNCHING</code> &rarr; <code>PATROL</code> / <code>LOITERING_INVESTIGATION</code> &rarr; <code>RETURNING_TO_DOCK</code>), linearly interpolating local <code>(x_m, y_m)</code>, altitude, heading, battery drain, and tangent-plane GPS coordinates (<code>local_to_geo</code>). Eight reusable scenarios in <code>src/drone_security/simulation/scenarios.py</code> exercise normal delivery, night intrusion, recurring vehicle recon, low-light uncertainty, multi-drone handover (<code>DRONE-01</code> + <code>DRONE-02</code>), multi-vehicle clear traffic, partial occlusion, and empty sweeps.
+</p>
+
+<h2 class="section-heading"><span class="sec-num-badge">7.</span> Video Ingestion, Quality Gating &amp; Telemetry Synchronization</h2>
+<p>
+  <code>VideoProcessor</code> (<code>src/drone_security/ingestion/video_processor.py</code>) validates <code>.mp4</code> and <code>.avi</code> containers via <code>probe_video()</code>, immediately raising <code>VideoIngestionError</code> on missing files, empty streams, unsupported extensions, or invalid frame metadata. During <code>extract_frames()</code>, sampled frames are selected by <code>interval_sec</code>, integer frame stride (<code>sample_every_n_frames</code>), or pixel-difference motion delta (<code>cv2.absdiff(gray, prev_gray)</code> &ge; <code>motion_threshold</code>), while unreadable mid-stream frames are cleanly skipped with warnings or rejected depending on <code>skip_corrupt_frames</code>.
+</p>
+<p>
+  Each sampled frame runs through <code>assess_frame_quality()</code>, measuring sharpness via OpenCV Laplacian variance (<code>cv2.Laplacian(gray, cv2.CV_64F).var()</code>, flagged blurry below <code>55.0</code>) and exposure via grayscale mean (flagged low-light below <code>55.0</code>). Downstream feature helpers compute center-cropped HSV color labels (<code>estimate_dominant_color</code>) and L2-normalized 2D <code>(16, 8)</code> Hue-Saturation histograms (<code>compute_hsv_histogram</code>). Next, <code>TelemetrySynchronizer</code> (<code>synchronizer.py</code>) buckets telemetry streams by <code>(property_id, drone_id)</code> and resolves the closest timestamp via binary search (<code>bisect_left</code>) within <code>max_tolerance_sec=2.0s</code>, guaranteeing strict multi-drone stream isolation.
+</p>
+
+<div class="figure-box">
+  <svg viewBox="0 0 880 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Video Ingestion and Synchronization Flowchart">
+    <defs>
+      <marker id="arr2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155" />
+      </marker>
+    </defs>
+    <!-- Row 1 -->
+    <rect x="14" y="20" width="136" height="48" rx="18" fill="#1E3A8A"/>
+    <text x="82" y="40" text-anchor="middle" font-size="9" font-weight="700" fill="#FFFFFF">MP4 / AVI Input</text>
+    <text x="82" y="54" text-anchor="middle" font-size="8" fill="#DBEAFE">property_id, drone_id</text>
+
+    <rect x="180" y="20" width="144" height="48" rx="4" fill="#F8FAFC" stroke="#1E3A8A"/>
+    <text x="252" y="40" text-anchor="middle" font-size="9" font-weight="700" fill="#0F172A">probe_video()</text>
+    <text x="252" y="54" text-anchor="middle" font-size="8" fill="#475569">Valid Ext, FPS &amp; Dims</text>
+
+    <polygon points="415,14 488,44 415,74 342,44" fill="#FFFBEB" stroke="#D97706"/>
+    <text x="415" y="42" text-anchor="middle" font-size="8.5" font-weight="700" fill="#78350F">Readable</text>
+    <text x="415" y="53" text-anchor="middle" font-size="8.5" font-weight="700" fill="#78350F">Frame?</text>
+
+    <rect x="520" y="20" width="160" height="48" rx="4" fill="#F0F9FF" stroke="#0284C7"/>
+    <text x="600" y="40" text-anchor="middle" font-size="9" font-weight="700" fill="#0F172A">Sampling Gate</text>
+    <text x="600" y="54" text-anchor="middle" font-size="8" fill="#475569">Interval / Stride / Motion Diff</text>
+
+    <rect x="712" y="20" width="154" height="48" rx="4" fill="#F8FAFC" stroke="#0284C7"/>
+    <text x="789" y="40" text-anchor="middle" font-size="9" font-weight="700" fill="#0F172A">assess_frame_quality()</text>
+    <text x="789" y="54" text-anchor="middle" font-size="8" fill="#475569">Laplacian Var &amp; Mean Gray</text>
+
+    <!-- Error / Skip Node -->
+    <rect x="335" y="102" width="160" height="40" rx="4" fill="#FEF2F2" stroke="#DC2626"/>
+    <text x="415" y="119" text-anchor="middle" font-size="8.5" font-weight="700" fill="#991B1B">Skip Corrupt Frame (Warn)</text>
+    <text x="415" y="132" text-anchor="middle" font-size="7.8" fill="#991B1B">or raise VideoIngestionError</text>
+
+    <!-- Row 2 -->
+    <rect x="712" y="102" width="154" height="46" rx="4" fill="#F8FAFC" stroke="#1E3A8A"/>
+    <text x="789" y="121" text-anchor="middle" font-size="9" font-weight="700" fill="#0F172A">ExtractedFrame + JPG</text>
+    <text x="789" y="135" text-anchor="middle" font-size="8" fill="#475569">Timestamp, Index, Reason</text>
+
+    <rect x="520" y="172" width="180" height="52" rx="4" fill="#1E3A8A"/>
+    <text x="610" y="192" text-anchor="middle" font-size="9" font-weight="700" fill="#FFFFFF">TelemetrySynchronizer</text>
+    <text x="610" y="206" text-anchor="middle" font-size="8" fill="#DBEAFE">bisect_left within +/- 2.0s</text>
+
+    <rect x="255" y="172" width="210" height="52" rx="4" fill="#F0FDF4" stroke="#16A34A"/>
+    <text x="360" y="192" text-anchor="middle" font-size="9" font-weight="700" fill="#14532D">Matched FramePacket Output</text>
+    <text x="360" y="206" text-anchor="middle" font-size="8" fill="#166534">sync_status=MATCHED + time_offset_ms</text>
+
+    <rect x="14" y="172" width="205" height="52" rx="4" fill="#F8FAFC" stroke="#64748B"/>
+    <text x="116" y="192" text-anchor="middle" font-size="9" font-weight="700" fill="#0F172A">Validated DroneTelemetry</text>
+    <text x="116" y="206" text-anchor="middle" font-size="8" fill="#475569">Bucketed by (property_id, drone_id)</text>
+
+    <!-- Arrows -->
+    <line x1="150" y1="44" x2="178" y2="44" stroke="#334155" stroke-width="1.3" marker-end="url(#arr2)"/>
+    <line x1="324" y1="44" x2="340" y2="44" stroke="#334155" stroke-width="1.3" marker-end="url(#arr2)"/>
+    <line x1="488" y1="44" x2="518" y2="44" stroke="#334155" stroke-width="1.3" marker-end="url(#arr2)"/>
+    <text x="503" y="38" font-size="7.5" fill="#15803D" font-weight="700">Yes</text>
+    <line x1="415" y1="74" x2="415" y2="100" stroke="#DC2626" stroke-width="1.2" marker-end="url(#arr2)"/>
+    <text x="424" y="90" font-size="7.5" fill="#DC2626" font-weight="700">No</text>
+    <line x1="680" y1="44" x2="710" y2="44" stroke="#334155" stroke-width="1.3" marker-end="url(#arr2)"/>
+    <line x1="789" y1="68" x2="789" y2="100" stroke="#334155" stroke-width="1.3" marker-end="url(#arr2)"/>
+    <path d="M 789 148 L 789 198 L 702 198" fill="none" stroke="#334155" stroke-width="1.3" marker-end="url(#arr2)"/>
+    <line x1="219" y1="198" x2="253" y2="198" stroke="#334155" stroke-width="1.3"/>
+    <line x1="520" y1="198" x2="467" y2="198" stroke="#334155" stroke-width="1.3" marker-end="url(#arr2)"/>
+    <path d="M 116 224 L 116 236 L 610 236 L 610 226" fill="none" stroke="#64748B" stroke-width="1.2" stroke-dasharray="4,2" marker-end="url(#arr2)"/>
+  </svg>
+  <div class="figure-caption">Figure 2: OpenCV video ingestion, corruption tolerance, frame quality gating, and timestamp synchronization flowchart.</div>
+</div>
+
+<!-- ==================== SECTION 8 & 9 ==================== -->
+<h2 class="section-heading"><span class="sec-num-badge">8.</span> Vision Provider Abstraction &amp; Gemini VLM Integration</h2>
+<p>
+  <code>VisionAnalyzer</code> (<code>src/drone_security/vision/base.py</code>) standardizes multimodal frame observation across backends via <code>analyze_frame(frame_packet, image_bgr=...)</code>. To prevent duplicate network calls on stationary hovered frames or replayed scenes, <code>compute_frame_digest()</code> hashes frame buffers with SHA-256 and caches results in a bounded <code>OrderedDict</code> LRU cache (default size <code>256</code>) keyed by <code>(digest, provider_name, model_name)</code>. On cache hit, metadata (<code>frame_id</code>, <code>property_id</code>, <code>drone_id</code>, <code>session_id</code>, <code>timestamp</code>, and <code>supporting_frame_ids</code>) is freshly rebound to the current packet while recording <code>cache_hit=True</code> and <code>0.0 ms</code> inference latency.
+</p>
+<p>
+  Two concrete providers are instantiated by <code>create_vision_analyzer()</code> (<code>vision/factory.py</code>):
+</p>
+<ul>
+  <li><strong><code>GeminiVisionProvider</code> (<code>gemini_vision_provider.py</code>):</strong> Uses the official <code>google-genai</code> SDK (<code>genai.Client</code> with HTTP timeout) to send JPEG frame bytes plus <code>build_frame_prompt(frame_packet)</code> to <code>gemini-3.8-flash</code> with <code>response_mime_type="application/json"</code> and <code>response_schema=_GeminiFramePayload</code>. Transient HTTP/network faults (<code>TimeoutError</code>, <code>ConnectionError</code>, status codes <code>408, 429, 500, 502, 503, 504</code>) retry with exponential backoff (<code>min(max_delay, base * 2**attempt)</code>).</li>
+  <li><strong><code>SimulationVisionProvider</code> (<code>sim_vision_provider.py</code>):</strong> Maps deterministic scenario manifests keyed by <code>(property_id, drone_id, frame_index)</code>—and falls back cleanly to OpenCV HSV/contour analysis for arbitrary standalone images—emitting schema-identical <code>FrameAnalysis</code> responses offline.</li>
+</ul>
+<p>
+  Both providers funnel every detection through <code>classify_certainty()</code>, marking raw scores <code>confidence_is_calibrated=False</code> and assigning <code>CertaintyStatus.UNCERTAIN</code> whenever <code>model_flagged_uncertain=True</code>, <code>visibility != clear</code>, <code>is_blurry=True</code>, <code>is_low_light=True</code>, or <code>visual_score &lt; 0.65</code>.
+</p>
+
+<div class="figure-box">
+  <svg viewBox="0 0 880 215" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Vision Analysis Flowchart">
+    <defs>
+      <marker id="arr3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155" />
+      </marker>
+    </defs>
+    <rect x="12" y="24" width="128" height="44" rx="16" fill="#0284C7"/>
+    <text x="76" y="43" text-anchor="middle" font-size="9" font-weight="700" fill="#FFFFFF">FramePacket</text>
+    <text x="76" y="56" text-anchor="middle" font-size="7.8" fill="#E0F2FE">+ image_bgr / path</text>
+
+    <rect x="164" y="24" width="150" height="44" rx="4" fill="#F8FAFC" stroke="#0284C7"/>
+    <text x="239" y="43" text-anchor="middle" font-size="8.8" font-weight="700" fill="#0F172A">compute_frame_digest()</text>
+    <text x="239" y="56" text-anchor="middle" font-size="7.8" fill="#475569">SHA-256 + OrderedDict LRU</text>
+
+    <polygon points="390,14 452,46 390,78 328,46" fill="#FFFBEB" stroke="#D97706"/>
+    <text x="390" y="44" text-anchor="middle" font-size="8.5" font-weight="700" fill="#78350F">Cache</text>
+    <text x="390" y="55" text-anchor="middle" font-size="8.5" font-weight="700" fill="#78350F">Hit?</text>
+
+    <rect x="492" y="16" width="190" height="46" rx="4" fill="#F0FDF4" stroke="#16A34A"/>
+    <text x="587" y="35" text-anchor="middle" font-size="8.8" font-weight="700" fill="#14532D">Re-bind Current Metadata</text>
+    <text x="587" y="48" text-anchor="middle" font-size="7.8" fill="#166534">cache_hit=True, latency=0.0ms</text>
+
+    <rect x="295" y="102" width="190" height="46" rx="4" fill="#F0F9FF" stroke="#1E3A8A"/>
+    <text x="390" y="121" text-anchor="middle" font-size="8.8" font-weight="700" fill="#0F172A">GeminiVision / Simulation</text>
+    <text x="390" y="135" text-anchor="middle" font-size="7.8" fill="#475569">Structured JSON + Backoff Retries</text>
+
+    <rect x="515" y="102" width="168" height="46" rx="4" fill="#1E3A8A"/>
+    <text x="599" y="121" text-anchor="middle" font-size="8.8" font-weight="700" fill="#FFFFFF">classify_certainty()</text>
+    <text x="599" y="135" text-anchor="middle" font-size="7.8" fill="#DBEAFE">Blur/LowLight/Vis/Score&lt;0.65</text>
+
+    <rect x="708" y="102" width="158" height="46" rx="4" fill="#F8FAFC" stroke="#1E3A8A"/>
+    <text x="787" y="121" text-anchor="middle" font-size="8.8" font-weight="700" fill="#0F172A">FrameAnalysis Output</text>
+    <text x="787" y="135" text-anchor="middle" font-size="7.8" fill="#475569">Uncalibrated Flag + Cache Save</text>
+
+    <rect x="295" y="164" width="388" height="36" rx="4" fill="#FEF2F2" stroke="#DC2626"/>
+    <text x="489" y="186" text-anchor="middle" font-size="8.3" font-weight="600" fill="#991B1B">Pydantic Guardrail: Invalid JSON / Invalid BBox / Exhausted Retries &rarr; Raise VisionProviderError</text>
+
+    <line x1="140" y1="46" x2="162" y2="46" stroke="#334155" stroke-width="1.3" marker-end="url(#arr3)"/>
+    <line x1="314" y1="46" x2="326" y2="46" stroke="#334155" stroke-width="1.3" marker-end="url(#arr3)"/>
+    <line x1="452" y1="46" x2="490" y2="46" stroke="#16A34A" stroke-width="1.3" marker-end="url(#arr3)"/>
+    <text x="467" y="39" font-size="7.5" fill="#16A34A" font-weight="700">Yes</text>
+    <path d="M 682 39 L 787 39 L 787 100" fill="none" stroke="#16A34A" stroke-width="1.2" marker-end="url(#arr3)"/>
+    <line x1="390" y1="78" x2="390" y2="100" stroke="#D97706" stroke-width="1.3" marker-end="url(#arr3)"/>
+    <text x="398" y="92" font-size="7.5" fill="#D97706" font-weight="700">No</text>
+    <line x1="485" y1="125" x2="513" y2="125" stroke="#334155" stroke-width="1.3" marker-end="url(#arr3)"/>
+    <line x1="683" y1="125" x2="706" y2="125" stroke="#334155" stroke-width="1.3" marker-end="url(#arr3)"/>
+    <line x1="390" y1="148" x2="390" y2="162" stroke="#DC2626" stroke-width="1.1" stroke-dasharray="3,2" marker-end="url(#arr3)"/>
+  </svg>
+  <div class="figure-caption">Figure 3: Vision perception pipeline with SHA-256 identical-frame caching, structured validation, and certainty gating.</div>
+</div>
+
+<h2 class="section-heading"><span class="sec-num-badge">9.</span> Prompt Engineering &amp; Anti-Hallucination Guardrails</h2>
+<p>
+  Prompts are isolated into explicit module contracts with hard behavioral boundaries:
+</p>
+<ul>
+  <li><strong>Vision Prompt (<code>src/drone_security/vision/prompts.py</code>):</strong> <code>VLM_SYSTEM_INSTRUCTION</code> locks Gemini into stateless single-image analysis: it forbids persistent object names (e.g., <code>"Person A"</code> or <code>"Vehicle 1"</code>), prohibits guessing blurry license plates or makes/models, instructs setting <code>is_uncertain=true</code> under glare/blur/occlusion, forbids emitting alert verdicts, and receives telemetry zone, drone altitude, and precomputed Laplacian/brightness metrics via <code>build_frame_prompt()</code>.</li>
+  <li><strong>Analyst Agent Prompt (<code>src/drone_security/agent/analyst_agent.py</code>):</strong> <code>ANALYST_SYSTEM_INSTRUCTION</code> restricts answers exclusively to outputs from the 5 read-only database tools, mandates citing exact <code>frame_id</code>, <code>drone_id</code>, and ISO-8601 timestamps, requires preserving <code>confirmed</code> vs. <code>uncertain</code> and <code>confirmed_match</code> vs. <code>tentative_match</code> distinctions, and commands reporting explicit negative findings when search queries return zero records.</li>
+</ul>
+
+<!-- ==================== SECTION 10 & 11 ==================== -->
+<h2 class="section-heading"><span class="sec-num-badge">10.</span> Cross-Frame Context &amp; Short-Term Object Tracking</h2>
+<p>
+  <code>ContextManager</code> (<code>src/drone_security/context/manager.py</code>) orchestrates temporal state across consecutive patrol frames for every <code>(property_id, drone_id)</code> partition. Each frame's detections first extract L2-normalized <code>16x8</code> HSV histograms from disk or memory crops and enter <code>ObjectTracker.update()</code> (<code>context/tracker.py</code>).
+</p>
+<p>
+  Using <code>TrackerConfig</code> defaults, candidate track–detection associations require category compatibility and pass a greedy highest-score assignment filter (<code>min_match_score = 0.40</code>) computed as:
+</p>
+<div class="callout">
+  <code>match_score = 0.45 * IoU(track.bbox, det.bbox) + 0.35 * centroid_sim + 0.20 * attr_sim</code><br/>
+  where <code>centroid_sim = max(0, 1 - dist / (0.35 * (1 + 0.3 * missed_frames)))</code> allows wider spatial tolerance across brief occlusions while preserving tight track precision during normal patrol motion.
+</div>
+<p>
+  Tracklets follow a deterministic three-state lifecycle (<code>TrackLifecycleState</code>): newly spotted detections spawn in <code>TENTATIVE</code> state; once <code>hit_count &ge; 2</code> and <code>certainty_status == CONFIRMED</code>, they promote to <code>CONFIRMED</code> (uncertain sightings stay <code>TENTATIVE</code> indefinitely). Unmatched tracks increment <code>missed_frames</code> and expire to <code>LOST</code> only when <code>missed_frames &gt; 2</code> or elapsed absence exceeds <code>8.0s</code>. Finally, <code>ContextManager</code> maintains a bounded sliding window (<code>window_size=20</code>, <code>window_sec=300.0s</code>) producing concise narrative state summaries persisted alongside frames.
+</p>
+
+<h2 class="section-heading"><span class="sec-num-badge">11.</span> Multi-Signal Vehicle &amp; Object Re-Identification (Re-ID)</h2>
+<p>
+  Short-term tracking terminates when a vehicle exits a drone's field of view or crosses into another drone's patrol sector. <code>VehicleAndObjectReIdentifier.resolve_tracks()</code> (<code>src/drone_security/context/reid.py</code>) links new tracklets against prior <code>EntityProfile</code> memories strictly partitioned per <code>property_id</code>, preventing cross-property leaks while supporting cross-drone re-identification (e.g., <code>DRONE-01</code> &rarr; <code>DRONE-02</code> on <code>PROP-ALPHA</code>). It also blocks concurrent-track collisions so two vehicles visible in the same frame cannot merge onto one <code>entity_id</code>.
+</p>
+<table class="data-table">
+  <thead>
+    <tr><th>#</th><th>Re-ID Signal</th><th class="num">Weight</th><th>Scoring Method &amp; Safeguard</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>1</td><td>Category / Sub-Label</td><td class="num">0.16</td><td>Exact coarse category required; <code>1.0</code> on matching <code>sub_label</code>, else <code>0.7</code></td></tr>
+    <tr><td>2</td><td>Dominant Color</td><td class="num">0.22</td><td>Exact match <code>1.0</code>; compatible group (e.g., <code>blue</code>/<code>dark_blue</code>, <code>black</code>/<code>gray</code>) <code>0.75</code>; mismatch <code>0.05</code></td></tr>
+    <tr><td>3</td><td>Appearance &amp; HSV Histogram</td><td class="num">0.22</td><td><code>0.55 * Jaccard(descriptors) + 0.45 * cosine(HSV_hist)</code>; entity hist updated via 0.7/0.3 EMA</td></tr>
+    <tr><td>4</td><td>Bounding-Box Geometry</td><td class="num">0.10</td><td><code>0.6 * aspect_ratio_similarity + 0.4 * area_ratio</code></td></tr>
+    <tr><td>5</td><td>Centroid Proximity</td><td class="num">0.08</td><td>Normalized distance within same drone; attenuated (<code>0.35..0.75</code>) across distinct drones</td></tr>
+    <tr><td>6</td><td>Temporal Plausibility</td><td class="num">0.10</td><td>Within <code>max_reid_gap_sec=3600s</code>; penalizes near-simultaneous cross-drone sightings (&lt;1.5s, &gt;25m)</td></tr>
+    <tr><td>7</td><td>Telemetry Travel Speed</td><td class="num">0.12</td><td>Boosts same-zone match (<code>1.0</code>); penalizes physically unreachable distance (<code>&gt;35.0 m/s</code>)</td></tr>
+    <tr><td>8</td><td><strong>Composite Evidence Gate</strong></td><td class="num">Gate</td><td><code>CONFIRMED_MATCH</code> requires score &ge; <code>0.78</code>, confirmed visual color+desc/hist, and gap &ge; <code>0.06</code> over 2nd best; else <code>TENTATIVE_MATCH</code> (&ge; <code>0.56</code>) or <code>UNCONFIRMED_NEW</code></td></tr>
+  </tbody>
+</table>
+
+<div class="figure-box">
+  <svg viewBox="0 0 880 230" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Context Management and Multi-Signal Re-ID Flowchart">
+    <defs>
+      <marker id="arr4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155" />
+      </marker>
+    </defs>
+    <rect x="12" y="20" width="136" height="46" rx="4" fill="#F0F9FF" stroke="#0284C7"/>
+    <text x="80" y="39" text-anchor="middle" font-size="8.8" font-weight="700" fill="#0F172A">16x8 HSV Histograms</text>
+    <text x="80" y="53" text-anchor="middle" font-size="7.8" fill="#475569">Cropped Detections</text>
+
+    <rect x="172" y="20" width="175" height="46" rx="4" fill="#FFFFFF" stroke="#1E3A8A"/>
+    <text x="259" y="39" text-anchor="middle" font-size="8.8" font-weight="700" fill="#0F172A">ObjectTracker (Per Drone)</text>
+    <text x="259" y="53" text-anchor="middle" font-size="7.8" fill="#475569">TENTATIVE &rarr; CONFIRMED &rarr; LOST</text>
+
+    <rect x="372" y="20" width="210" height="46" rx="4" fill="#1E3A8A"/>
+    <text x="477" y="39" text-anchor="middle" font-size="8.8" font-weight="700" fill="#FFFFFF">Score vs. Property Entities</text>
+    <text x="477" y="53" text-anchor="middle" font-size="7.8" fill="#DBEAFE">7 Signals + Concurrent Exclusion</text>
+
+    <polygon points="680,10 760,43 680,76 600,43" fill="#FFFBEB" stroke="#D97706"/>
+    <text x="680" y="40" text-anchor="middle" font-size="8" font-weight="700" fill="#78350F">&ge; 0.78 &amp; Clear</text>
+    <text x="680" y="51" text-anchor="middle" font-size="8" font-weight="700" fill="#78350F">Evidence &amp; Margin?</text>
+
+    <!-- Decision Outcomes -->
+    <rect x="742" y="98" width="126" height="42" rx="4" fill="#F0FDF4" stroke="#16A34A"/>
+    <text x="805" y="116" text-anchor="middle" font-size="8.5" font-weight="700" fill="#14532D">CONFIRMED_MATCH</text>
+    <text x="805" y="129" text-anchor="middle" font-size="7.5" fill="#166534">Merge Frames/Drones</text>
+
+    <rect x="572" y="98" width="150" height="42" rx="4" fill="#FFFBEB" stroke="#D97706"/>
+    <text x="647" y="116" text-anchor="middle" font-size="8.5" font-weight="700" fill="#78350F">TENTATIVE_MATCH</text>
+    <text x="647" y="129" text-anchor="middle" font-size="7.5" fill="#92400E">Score &ge; 0.56 or Ambiguous</text>
+
+    <rect x="396" y="98" width="156" height="42" rx="4" fill="#F8FAFC" stroke="#64748B"/>
+    <text x="474" y="116" text-anchor="middle" font-size="8.5" font-weight="700" fill="#0F172A">UNCONFIRMED_NEW</text>
+    <text x="474" y="129" text-anchor="middle" font-size="7.5" fill="#475569">Spawn ENT-PROP-XXXX</text>
+
+    <!-- Bottom Sliding Window -->
+    <rect x="172" y="168" width="696" height="46" rx="4" fill="#EEF2FF" stroke="#4338CA"/>
+    <text x="520" y="187" text-anchor="middle" font-size="9.2" font-weight="700" fill="#312E81">ContextManager Sliding Window Deque (max 20 frames / 300s per property_id, drone_id)</text>
+    <text x="520" y="202" text-anchor="middle" font-size="8" fill="#4338CA">Outputs ContextualizedFrame (TrackedObjects, EntityProfiles, Lost Track IDs, Narrative Window Summary)</text>
+
+    <line x1="148" y1="43" x2="170" y2="43" stroke="#334155" stroke-width="1.3" marker-end="url(#arr4)"/>
+    <line x1="347" y1="43" x2="370" y2="43" stroke="#334155" stroke-width="1.3" marker-end="url(#arr4)"/>
+    <line x1="582" y1="43" x2="598" y2="43" stroke="#334155" stroke-width="1.3" marker-end="url(#arr4)"/>
+    <path d="M 760 43 L 805 43 L 805 96" fill="none" stroke="#16A34A" stroke-width="1.2" marker-end="url(#arr4)"/>
+    <line x1="680" y1="76" x2="647" y2="96" stroke="#D97706" stroke-width="1.2" marker-end="url(#arr4)"/>
+    <path d="M 600 43 L 588 84 L 474 84 L 474 96" fill="none" stroke="#64748B" stroke-width="1.2" marker-end="url(#arr4)"/>
+    <line x1="805" y1="140" x2="805" y2="166" stroke="#334155" stroke-width="1.2" marker-end="url(#arr4)"/>
+    <line x1="647" y1="140" x2="647" y2="166" stroke="#334155" stroke-width="1.2" marker-end="url(#arr4)"/>
+    <line x1="474" y1="140" x2="474" y2="166" stroke="#334155" stroke-width="1.2" marker-end="url(#arr4)"/>
+  </svg>
+  <div class="figure-caption">Figure 4: Cross-frame object tracker lifecycle, 8-signal property-scoped Re-ID gating, and sliding-window memory update.</div>
+</div>
+
+<!-- ==================== SECTION 12 ==================== -->
+<h2 class="section-heading"><span class="sec-num-badge">12.</span> Deterministic Security Alert Engine &amp; Evidence Linkage</h2>
+<p>
+  <code>AlertEngine</code> (<code>src/drone_security/alerts/engine.py</code>) evaluates declarative rules loaded from <code>configs/alert_rules.yaml</code> via <code>RulesLoader</code> against every <code>ContextualizedFrame</code>. Alerts deduplicate by <code>(rule_id, property_id, subject_key, event_type)</code> across configurable <code>cooldown_sec</code> windows and enforce non-empty <code>supporting_frame_ids</code> combining object track history with the triggering frame.
+</p>
+<table class="data-table">
+  <thead>
+    <tr><th>Rule ID</th><th>Event Type</th><th>Severity</th><th class="num">Cooldown</th><th>Confirmed Required?</th><th>Triggering Conditions</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>RULE-INTRUSION-01</code></td><td><code>zone_intrusion</code></td><td>High</td><td class="num">30.0s</td><td>Yes</td><td>Person/vehicle confirmed inside active restricted zone (<code>PERIMETER_FENCE</code>, <code>MAIN_GATE</code>, <code>DRIVEWAY</code>, <code>LOADING_BAY</code>, <code>TRANSFORMER_YARD</code>)</td></tr>
+    <tr><td><code>RULE-LOITER-01</code></td><td><code>loitering</code></td><td>Medium</td><td class="num">45.0s</td><td>Yes</td><td>Confirmed person/vehicle dwelling &ge; <code>8.0s</code> inside an active restricted zone (<code>require_restricted_zone=true</code>)</td></tr>
+    <tr><td><code>RULE-RECURRING-01</code></td><td><code>recurring_visitor</code></td><td>Medium</td><td class="num">45.0s</td><td>Yes</td><td>Confirmed entity observed across &ge; <code>2</code> distinct <code>track_id</code>s on property with <code>reid_status != unconfirmed_new</code></td></tr>
+    <tr><td><code>RULE-UNATTENDED-01</code></td><td><code>unattended_object</code></td><td>Medium</td><td class="num">60.0s</td><td>Yes</td><td>Confirmed <code>package</code> category object stationary for &ge; <code>6.0s</code></td></tr>
+    <tr><td><code>RULE-TELEMETRY-01</code></td><td><code>telemetry_anomaly</code></td><td>High</td><td class="num">60.0s</td><td>No (Telemetry)</td><td>Undocked drone battery &lt; <code>20.0%</code> or <code>drone_state == OFFLINE_FAULT</code></td></tr>
+    <tr><td><code>RULE-UNCERTAIN-01</code></td><td><code>uncertain_anomaly</code></td><td>Low</td><td class="num">40.0s</td><td>No (<code>uncertain</code>)</td><td>Any low-light, blurry, occluded, or sub-threshold sighting routed for operator review</td></tr>
+  </tbody>
+</table>
+
+<div class="figure-box">
+  <svg viewBox="0 0 880 185" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Security Alert Generation Flowchart">
+    <defs>
+      <marker id="arr5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155" />
+      </marker>
+    </defs>
+    <rect x="12" y="22" width="145" height="44" rx="4" fill="#F8FAFC" stroke="#1E3A8A"/>
+    <text x="84" y="40" text-anchor="middle" font-size="8.8" font-weight="700" fill="#0F172A">ContextualizedFrame</text>
+    <text x="84" y="54" text-anchor="middle" font-size="7.8" fill="#475569">+ _entity_track_history</text>
+
+    <rect x="180" y="22" width="140" height="44" rx="4" fill="#F8FAFC" stroke="#1E3A8A"/>
+    <text x="250" y="40" text-anchor="middle" font-size="8.8" font-weight="700" fill="#0F172A">_rule_active_at()</text>
+    <text x="250" y="54" text-anchor="middle" font-size="7.8" fill="#475569">Enabled &amp; UTC Hours</text>
+
+    <polygon points="410,10 478,44 410,78 342,44" fill="#FFFBEB" stroke="#D97706"/>
+    <text x="410" y="41" text-anchor="middle" font-size="8" font-weight="700" fill="#78350F">Certainty</text>
+    <text x="410" y="52" text-anchor="middle" font-size="8" font-weight="700" fill="#78350F">&amp; Threshold?</text>
+
+    <polygon points="575,10 645,44 575,78 505,44" fill="#FFFBEB" stroke="#D97706"/>
+    <text x="575" y="41" text-anchor="middle" font-size="8" font-weight="700" fill="#78350F">_in_cooldown</text>
+    <text x="575" y="52" text-anchor="middle" font-size="8" font-weight="700" fill="#78350F">== False?</text>
+
+    <rect x="678" y="20" width="188" height="48" rx="4" fill="#1E3A8A"/>
+    <text x="772" y="39" text-anchor="middle" font-size="8.8" font-weight="700" fill="#FFFFFF">Emit SecurityAlert</text>
+    <text x="772" y="53" text-anchor="middle" font-size="7.8" fill="#DBEAFE">Bind supporting_frame_ids + _mark_fired()</text>
+
+    <rect x="315" y="114" width="235" height="48" rx="4" fill="#F0F9FF" stroke="#0284C7"/>
+    <text x="432" y="133" text-anchor="middle" font-size="8.8" font-weight="700" fill="#0F172A">Epistemic Route Guarantee</text>
+    <text x="432" y="147" text-anchor="middle" font-size="7.8" fill="#0369A1">Uncertain objects skipped by High rules &rarr; RULE-UNCERTAIN-01</text>
+
+    <rect x="580" y="114" width="286" height="48" rx="4" fill="#FEF2F2" stroke="#DC2626"/>
+    <text x="723" y="133" text-anchor="middle" font-size="8.8" font-weight="700" fill="#991B1B">Telemetry Fault Bypass (RULE-TELEMETRY-01)</text>
+    <text x="723" y="147" text-anchor="middle" font-size="7.8" fill="#991B1B">Triggers directly on Battery &lt; 20% or OFFLINE_FAULT</text>
+
+    <line x1="157" y1="44" x2="178" y2="44" stroke="#334155" stroke-width="1.3" marker-end="url(#arr5)"/>
+    <line x1="320" y1="44" x2="340" y2="44" stroke="#334155" stroke-width="1.3" marker-end="url(#arr5)"/>
+    <line x1="478" y1="44" x2="503" y2="44" stroke="#16A34A" stroke-width="1.3" marker-end="url(#arr5)"/>
+    <line x1="645" y1="44" x2="676" y2="44" stroke="#16A34A" stroke-width="1.3" marker-end="url(#arr5)"/>
+    <line x1="410" y1="78" x2="410" y2="112" stroke="#0284C7" stroke-width="1.2" marker-end="url(#arr5)"/>
+    <path d="M 723 114 L 723 70" fill="none" stroke="#DC2626" stroke-width="1.2" stroke-dasharray="3,2" marker-end="url(#arr5)"/>
+  </svg>
+  <div class="figure-caption">Figure 5: Deterministic YAML security alert rule evaluation, cooldown deduplication, and certainty isolation flowchart.</div>
+</div>
+
+<!-- ==================== SECTION 13 & 14 ==================== -->
+<h2 class="section-heading"><span class="sec-num-badge">13.</span> SQLite WAL Storage &amp; FTS5 Historical Indexing</h2>
+<p>
+  <code>SQLiteDatabase</code> (<code>src/drone_security/storage/database.py</code>) configures <code>PRAGMA journal_mode = WAL</code>, <code>PRAGMA foreign_keys = ON</code>, <code>PRAGMA synchronous = NORMAL</code>, and <code>PRAGMA busy_timeout = 5000</code>, eliminating external database servers while allowing concurrent dashboard reads alongside ingestion writes.
+</p>
+<ul>
+  <li><strong>Relational Tables &amp; Indexes:</strong> <code>sessions</code>, <code>frames</code>, <code>entities</code>, <code>detections</code>, <code>alerts</code>, and <code>alert_evidence_frames</code> (foreign-key cascade join table enforcing verifiable alert-to-frame links), indexed via <code>idx_frames_prop_drone_ts</code>, <code>idx_alerts_prop_drone_ts</code>, and <code>idx_detections_certainty</code>.</li>
+  <li><strong>FTS5 Virtual Index (<code>frames_fts</code>):</strong> Indexes <code>camera_zone</code>, <code>scene_summary</code>, <code>detection_text</code>, and <code>alert_text</code> with <code>tokenize='porter unicode61'</code> while storing <code>frame_id</code>, <code>property_id</code>, <code>drone_id</code>, <code>session_id</code>, and <code>timestamp</code> as <code>UNINDEXED</code> columns for hybrid SQL + BM25 queries.</li>
+  <li><strong>Atomic Batched Persistence:</strong> <code>SecurityRepository.save_frame_bundles_batch()</code> commits all frame, entity, detection, alert, and FTS5 statements inside a single transaction, more than doubling insertion throughput at 10 drones.</li>
+</ul>
+
+<h2 class="section-heading"><span class="sec-num-badge">14.</span> LangChain Historical Analyst Agent &amp; End-to-End Flow</h2>
+<p>
+  <code>build_analyst_tools(repository)</code> (<code>src/drone_security/agent/tools.py</code>) wraps five read-only SQLite/FTS5 retrieval methods with <code>@tool</code>: <code>search_observations_fts</code>, <code>query_alerts_with_evidence</code>, <code>get_entity_history</code>, <code>get_frame_details</code>, and <code>get_fleet_telemetry_summary</code>. <code>SecurityAnalystAgent.ask()</code> routes questions either through <code>ChatGoogleGenerativeAI.bind_tools()</code> (capped at <code>max_iterations=5</code> in <code>gemini</code> mode) or through <code>_run_simulation_analyst()</code> in offline simulation mode—invoking the identical tool schemas deterministically and compiling up to <code>10</code> deduplicated <code>EvidenceCitation</code> records.
+</p>
+
+<div class="figure-box">
+  <svg viewBox="0 0 880 185" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="LangChain Agent Workflow">
+    <defs>
+      <marker id="arr6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155" />
+      </marker>
+    </defs>
+    <rect x="12" y="24" width="145" height="44" rx="14" fill="#4338CA"/>
+    <text x="84" y="42" text-anchor="middle" font-size="8.8" font-weight="700" fill="#FFFFFF">AgentQueryRequest</text>
+    <text x="84" y="55" text-anchor="middle" font-size="7.8" fill="#E0E7FF">query + prop/drone/time scope</text>
+
+    <polygon points="240,12 308,46 240,80 172,46" fill="#FFFBEB" stroke="#D97706"/>
+    <text x="240" y="42" text-anchor="middle" font-size="8" font-weight="700" fill="#78350F">AGENT_LLM</text>
+    <text x="240" y="53" text-anchor="middle" font-size="8" font-weight="700" fill="#78350F">Provider?</text>
+
+    <rect x="342" y="14" width="210" height="40" rx="4" fill="#F0F9FF" stroke="#0284C7"/>
+    <text x="447" y="32" text-anchor="middle" font-size="8.5" font-weight="700" fill="#0F172A">gemini: ChatGoogleGenerativeAI</text>
+    <text x="447" y="45" text-anchor="middle" font-size="7.5" fill="#0369A1">bind_tools() Loop (&le; 5 iterations)</text>
+
+    <rect x="342" y="64" width="210" height="40" rx="4" fill="#F8FAFC" stroke="#475569"/>
+    <text x="447" y="82" text-anchor="middle" font-size="8.5" font-weight="700" fill="#0F172A">simulation: _run_simulation_analyst()</text>
+    <text x="447" y="95" text-anchor="middle" font-size="7.5" fill="#475569">Deterministic Tool Planner Fallback</text>
+
+    <rect x="342" y="120" width="522" height="50" rx="4" fill="#EEF2FF" stroke="#4338CA"/>
+    <text x="603" y="137" text-anchor="middle" font-size="8.0" font-weight="700" fill="#312E81">5 Read-Only Tools: search_observations_fts | query_alerts_with_evidence | get_entity_history</text>
+    <text x="603" y="150" text-anchor="middle" font-size="8.0" font-weight="700" fill="#312E81">get_frame_details | get_fleet_telemetry_summary</text>
+    <text x="603" y="163" text-anchor="middle" font-size="7.5" fill="#4338CA">Backed strictly by SecurityRepository (SQLite WAL + Porter FTS5) — never fabricates unindexed IDs</text>
+
+    <rect x="612" y="24" width="252" height="58" rx="4" fill="#1E3A8A"/>
+    <text x="738" y="44" text-anchor="middle" font-size="8.8" font-weight="700" fill="#FFFFFF">_citations_from_records() &rarr; AgentResponse</text>
+    <text x="738" y="60" text-anchor="middle" font-size="7.8" fill="#DBEAFE">answer + tools_used + max 10 EvidenceCitations</text>
+
+    <line x1="157" y1="46" x2="170" y2="46" stroke="#334155" stroke-width="1.3" marker-end="url(#arr6)"/>
+    <line x1="308" y1="40" x2="340" y2="34" stroke="#334155" stroke-width="1.2" marker-end="url(#arr6)"/>
+    <line x1="308" y1="52" x2="340" y2="82" stroke="#334155" stroke-width="1.2" marker-end="url(#arr6)"/>
+    <line x1="552" y1="34" x2="610" y2="45" stroke="#334155" stroke-width="1.2" marker-end="url(#arr6)"/>
+    <line x1="552" y1="84" x2="610" y2="62" stroke="#334155" stroke-width="1.2" marker-end="url(#arr6)"/>
+    <line x1="447" y1="104" x2="447" y2="118" stroke="#4338CA" stroke-width="1.2" marker-end="url(#arr6)"/>
+    <line x1="738" y1="120" x2="738" y2="84" stroke="#4338CA" stroke-width="1.2" marker-end="url(#arr6)"/>
+  </svg>
+  <div class="figure-caption">Figure 6: Grounded LangChain tool-calling analyst workflow supporting Gemini and deterministic offline simulation modes.</div>
+</div>
+
+<div class="figure-box">
+  <svg viewBox="0 0 880 140" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="End-to-End Pipeline Data Flow">
+    <defs>
+      <marker id="arr7" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#1E3A8A" />
+      </marker>
+    </defs>
+    <rect x="8" y="25" width="112" height="58" rx="4" fill="#F8FAFC" stroke="#1E3A8A"/>
+    <text x="64" y="45" text-anchor="middle" font-size="8.2" font-weight="700" fill="#0F172A">DroneTelemetry</text>
+    <text x="64" y="58" text-anchor="middle" font-size="7.5" fill="#475569">+ MP4 / AVI Video</text>
+    <text x="64" y="71" text-anchor="middle" font-size="7.3" fill="#0284C7">&darr; Sync &le; 2.0s</text>
+
+    <rect x="134" y="25" width="112" height="58" rx="4" fill="#F8FAFC" stroke="#1E3A8A"/>
+    <text x="190" y="45" text-anchor="middle" font-size="8.2" font-weight="700" fill="#0F172A">FramePacket</text>
+    <text x="190" y="58" text-anchor="middle" font-size="7.5" fill="#475569">Quality + Pose</text>
+    <text x="190" y="71" text-anchor="middle" font-size="7.3" fill="#0284C7">&darr; Vision + Cache</text>
+
+    <rect x="260" y="25" width="116" height="58" rx="4" fill="#F0F9FF" stroke="#0284C7"/>
+    <text x="318" y="45" text-anchor="middle" font-size="8.2" font-weight="700" fill="#0F172A">FrameAnalysis</text>
+    <text x="318" y="58" text-anchor="middle" font-size="7.5" fill="#475569">RawDetection (No ID)</text>
+    <text x="318" y="71" text-anchor="middle" font-size="7.3" fill="#0284C7">&darr; Tracker + Re-ID</text>
+
+    <rect x="390" y="25" width="128" height="58" rx="4" fill="#F8FAFC" stroke="#1E3A8A"/>
+    <text x="454" y="45" text-anchor="middle" font-size="8.2" font-weight="700" fill="#0F172A">ContextualizedFrame</text>
+    <text x="454" y="58" text-anchor="middle" font-size="7.5" fill="#475569">Track + EntityProfile</text>
+    <text x="454" y="71" text-anchor="middle" font-size="7.3" fill="#0284C7">&darr; AlertEngine</text>
+
+    <rect x="532" y="25" width="114" height="58" rx="4" fill="#FFFBEB" stroke="#D97706"/>
+    <text x="589" y="45" text-anchor="middle" font-size="8.2" font-weight="700" fill="#78350F">SecurityAlert</text>
+    <text x="589" y="58" text-anchor="middle" font-size="7.5" fill="#92400E">Evidence Frame IDs</text>
+    <text x="589" y="71" text-anchor="middle" font-size="7.3" fill="#D97706">&darr; Batched Commit</text>
+
+    <rect x="660" y="25" width="104" height="58" rx="4" fill="#EEF2FF" stroke="#4338CA"/>
+    <text x="712" y="45" text-anchor="middle" font-size="8.2" font-weight="700" fill="#312E81">SQLite + FTS5</text>
+    <text x="712" y="58" text-anchor="middle" font-size="7.5" fill="#4338CA">WAL Indexed Store</text>
+    <text x="712" y="71" text-anchor="middle" font-size="7.3" fill="#4338CA">&darr; Tools &amp; REST</text>
+
+    <rect x="778" y="25" width="94" height="58" rx="4" fill="#1E3A8A"/>
+    <text x="825" y="45" text-anchor="middle" font-size="8.2" font-weight="700" fill="#FFFFFF">API / UI</text>
+    <text x="825" y="58" text-anchor="middle" font-size="7.5" fill="#DBEAFE">AgentCitations</text>
+    <text x="825" y="71" text-anchor="middle" font-size="7.3" fill="#BAE6FD">+ Annotated JPG</text>
+
+    <line x1="120" y1="54" x2="132" y2="54" stroke="#1E3A8A" stroke-width="1.3" marker-end="url(#arr7)"/>
+    <line x1="246" y1="54" x2="258" y2="54" stroke="#1E3A8A" stroke-width="1.3" marker-end="url(#arr7)"/>
+    <line x1="376" y1="54" x2="388" y2="54" stroke="#1E3A8A" stroke-width="1.3" marker-end="url(#arr7)"/>
+    <line x1="518" y1="54" x2="530" y2="54" stroke="#1E3A8A" stroke-width="1.3" marker-end="url(#arr7)"/>
+    <line x1="646" y1="54" x2="658" y2="54" stroke="#1E3A8A" stroke-width="1.3" marker-end="url(#arr7)"/>
+    <line x1="764" y1="54" x2="776" y2="54" stroke="#1E3A8A" stroke-width="1.3" marker-end="url(#arr7)"/>
+
+    <rect x="8" y="98" width="864" height="28" rx="4" fill="#F1F5F9" stroke="#CBD5E1"/>
+    <text x="440" y="116" text-anchor="middle" font-size="8.3" font-weight="600" fill="#334155">End-to-End Schema Invariant: Every schema payload retains property_id, drone_id, session_id, ISO-8601 timestamp &amp; frame lineage.</text>
+  </svg>
+  <div class="figure-caption">Figure 7: Complete Pydantic schema progression from raw telemetry and MP4/AVI video to FastAPI/Streamlit outputs.</div>
+</div>
+
+<!-- ==================== SECTION 15 ==================== -->
+<h2 class="section-heading"><span class="sec-num-badge">15.</span> FastAPI REST Service &amp; Streamlit Operator Console</h2>
+<p>
+  <code>src/drone_security/api/main.py</code> manages application lifespan initialization of <code>AppSettings</code>, <code>SQLiteDatabase</code>, <code>SecurityRepository</code>, <code>DroneSecurityPipeline</code>, and <code>SecurityAnalystAgent</code>. Ten REST endpoints expose operational state cleanly:
+</p>
+<table class="data-table">
+  <thead>
+    <tr><th>Method &amp; Route</th><th>Functionality &amp; Filtering Parameters</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>GET /health</code></td><td>Returns live service health plus configured <code>vlm_provider</code>, <code>agent_llm_provider</code>, models, and SQLite path.</td></tr>
+    <tr><td><code>GET /scenarios</code></td><td>Lists all 8 registered deterministic simulation scenarios, properties, drone IDs, and expected alerts.</td></tr>
+    <tr><td><code>POST /ingest/simulate</code></td><td>Runs <code>DroneSecurityPipeline.run_scenario()</code> end-to-end (returning <code>404</code> on unknown scenario IDs).</td></tr>
+    <tr><td><code>GET /sessions</code> &amp; <code>GET /frames</code></td><td>Queries indexed sessions and frames filterable by <code>property_id</code>, <code>drone_id</code>, <code>session_id</code>, and <code>camera_zone</code>.</td></tr>
+    <tr><td><code>GET /frames/{frame_id}</code> &amp; <code>/image</code></td><td>Fetches full telemetry/detections/alerts; <code>?annotated=true</code> draws color-coded OpenCV boxes (<code>green</code>=confirmed, <code>orange</code>=uncertain).</td></tr>
+    <tr><td><code>GET /alerts</code> &amp; <code>GET /entities</code></td><td>Returns evidence-linked <code>SecurityAlert</code> rows and cross-drone <code>EntityProfile</code> records per property.</td></tr>
+    <tr><td><code>GET /search</code> &amp; <code>GET /telemetry/summary</code></td><td>Executes Porter-stemmed SQLite FTS5 keyword queries (<code>certainty_filter</code>) and aggregates per-drone battery/altitude stats.</td></tr>
+    <tr><td><code>POST /agent/ask</code></td><td>Accepts <code>AgentQueryRequest</code> and returns natural-language answers alongside invoked tool names and <code>EvidenceCitation</code>s.</td></tr>
+  </tbody>
+</table>
+
+<div class="figure-box">
+  <img src="screenshots/dashboard_analyst_view.png" alt="Live Streamlit Security Console Screenshot" />
+  <div class="figure-caption">Figure 8: Live verified Streamlit Operator Console (port 8501) connected to FastAPI (:8000), executing <code>recurring_vehicle_recon</code> and returning tool-grounded LangChain Analyst citations.</div>
+</div>
+
+<!-- ==================== SECTION 16 & 17 ==================== -->
+<h2 class="section-heading"><span class="sec-num-badge">16.</span> Engineering Design Decisions &amp; Architectural Tradeoffs</h2>
+<ul>
+  <li><strong>Why Gemini VLM Was Selected (<code>gemini-3.8-flash</code> via <code>google-genai</code>):</strong> Security monitoring demands rich semantic descriptors (<em>vehicle style, dominant color, visible activity, weather/shadow context</em>) alongside normalized bounding boxes. Gemini's constrained JSON generation (<code>response_schema=_GeminiFramePayload</code>) yields strongly typed structured payloads in a single pass with low latency and exponential backoff retries, cleanly decoupled behind <code>VisionAnalyzer</code>.</li>
+  <li><strong>Why OpenCV Was Selected (<code>opencv-python-headless</code>):</strong> Provides zero-GUI deterministic codec decode (<code>mp4v</code>, <code>MJPG</code>), sub-millisecond Laplacian blur variance and brightness scoring prior to VLM dispatch, L2-normalized <code>16x8</code> HSV histograms for numeric appearance similarity, on-demand JPEG overlay rendering in FastAPI, and reproducible synthetic test video synthesis.</li>
+  <li><strong>Why LangChain Was Selected (<code>langchain</code> + <code>langchain-google-genai</code>):</strong> Read-only <code>@tool</code> bindings decouple schema definitions from Gemini tool execution in <code>SecurityAnalystAgent</code>, enabling bounded iterative investigation (<code>&le; 5</code> tool loops) while reusing identical tool implementations inside the deterministic simulation fallback planner.</li>
+  <li><strong>Why SQLite WAL + FTS5 Was Selected:</strong> Eliminates database server deployment for edge/dock installations while supporting concurrent FastAPI reads and batched single-transaction writes (<code>2,072.16</code> frames/s at 10 drones) plus built-in Porter-stemmed full-text search (<code>frames_fts</code>) over scene narratives and detection text.</li>
+  <li><strong>Why IoU + Centroid + Attribute Tracking Was Used:</strong> Aerial VLM sampling runs at <code>0.5–1.0 Hz</code> rather than 30 FPS video rates where pure optical-flow/Kalman trackers lose lock. Weighting IoU (<code>0.45</code>), occlusion-scaled centroid distance (<code>0.35</code>), and semantic attributes (<code>0.20</code>) handles slow-cadence patrol sweeps deterministically per drone.</li>
+  <li><strong>Why Multi-Signal Vehicle Re-ID Was Implemented:</strong> Single cues (color alone or bounding boxes alone) fail across distinct drone camera angles (<code>DRONE-01</code> vs. <code>DRONE-02</code>). Fusing 7 visual/spatial/temporal signals with an explicit <code>0.06</code> ambiguity margin and strict <code>property_id</code> isolation links recurring vehicles without fabricating license plates.</li>
+  <li><strong>Why Deterministic Rules Complement VLM Reasoning:</strong> Alert triggers, time windows, cooldowns, and certainty gates belong in version-controlled YAML (<code>configs/alert_rules.yaml</code>) rather than non-deterministic prompts. Pairing VLM scene understanding with <code>classify_certainty()</code> prevents night blur or occlusion from firing false high-severity intrusions while capturing low-battery telemetry faults independently.</li>
+</ul>
+
+<h2 class="section-heading"><span class="sec-num-badge">17.</span> AI Tools Usage &amp; Engineering Responsibility Disclosure</h2>
+<p>
+  This assignment clearly separates <strong>development-time AI tooling</strong> used by the engineer from <strong>runtime AI models</strong> embedded inside the deliverable software:
+</p>
+<ul>
+  <li><strong>Antigravity (Development Environment):</strong> Assisted interactively across implementation of Phases 1–8, refactoring, automated unit/integration test authoring, root-cause diagnosis of the multi-drone <code>loitering</code> false positive, live Streamlit browser verification, Git hygiene auditing, and technical documentation assembly.</li>
+  <li><strong>Gemini Models in Engineering &amp; Runtime:</strong> Targeted as the runtime VLM (<code>GEMINI_VLM_MODEL=gemini-3.8-flash</code> via <code>google-genai</code>) and runtime conversational LLM (<code>LANGCHAIN_LLM_MODEL=gemini-3.8-flash</code> via <code>langchain-google-genai</code>); verified locally against strict Pydantic schemas and mocked clients while awaiting user API credentials for live inference.</li>
+  <li><strong>ChatGPT (Planning &amp; Technical Review):</strong> Used during initial design discussions to explore modular separation (stateless VLM vs. stateful Python Re-ID), FTS5 indexing structure, anti-identity-invention guardrails, and review of technical tradeoffs.</li>
+  <li><strong>Accurate Exclusion Statement:</strong> Tools not involved in building this repository (such as Claude Code and Windsurf) were not used and are not claimed.</li>
+</ul>
+
+<!-- ==================== SECTION 18 ==================== -->
+<h2 class="section-heading"><span class="sec-num-badge">18.</span> Automated Testing, Linting &amp; Code Coverage Analysis</h2>
+<p>
+  Executing <code>.\.venv\Scripts\python.exe -m pytest --cov=drone_security --cov-report=term-missing</code> verifies the entire system end-to-end with zero network calls or API keys: <strong>39 passed, 0 failed, 0 skipped</strong> in <code>29.85s</code>, achieving <strong>93% total coverage</strong> (<code>2,918</code> statements, <code>194</code> missed). Static analysis (<code>ruff check src tests scripts dashboard</code>) and dependency consistency (<code>pip check</code>) both pass with zero errors.
+</p>
+<table class="data-table">
+  <thead>
+    <tr><th>Test Category &amp; File(s)</th><th class="num">Tests</th><th>Verified Behaviors &amp; Edge Cases</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Config, Schemas &amp; Telemetry (<code>test_config_and_telemetry.py</code>)</td><td class="num">12</td><td>Independent VLM/LLM env resolution, missing-key errors, zone mapping, JSON logging, schema bounds</td></tr>
+    <tr><td>Video Ingestion, Quality &amp; Sync (<code>test_video_ingestion.py</code>)</td><td class="num">6</td><td>Reproducible MP4/AVI generation, stride/interval/motion sampling, Laplacian blur &amp; low-light checks, missing/0-byte/corrupt MP4 + mid-stream frame skipping, multi-drone bisect sync</td></tr>
+    <tr><td>Vision Abstraction &amp; Gemini Mocks (<code>test_vision_providers.py</code>)</td><td class="num">7</td><td>Provider factory, all 8 deterministic scenarios, standalone image fallback, mocked Gemini JSON parsing, exponential retry backoff on <code>429/503</code>/timeout, SHA-256 frame cache hits</td></tr>
+    <tr><td>Tracking &amp; Vehicle Re-ID (<code>test_tracker_and_vehicle_reid.py</code>)</td><td class="num">4</td><td><code>TENTATIVE/CONFIRMED/LOST</code> transitions, occlusion gaps, cross-drone Re-ID on <code>PROP-ALPHA</code>, strict <code>PROP-BETA</code> isolation, anti-overclaiming ambiguity tests</td></tr>
+    <tr><td>Security &amp; Emergency Alert Rules (<code>test_alert_engine.py</code>)</td><td class="num">2</td><td>YAML rule loading, intrusion, loitering, recurring visitor, unattended package, low-battery/<code>OFFLINE_FAULT</code> telemetry alerts, cooldowns, uncertain routing</td></tr>
+    <tr><td>SQLite WAL &amp; FTS5 Index (<code>test_storage_fts5.py</code>)</td><td class="num">1</td><td>WAL transactions, foreign-key evidence joins, multi-property/drone filters, Porter FTS5 search</td></tr>
+    <tr><td>Pipeline E2E &amp; Multi-Drone Scale (<code>test_pipeline_e2e.py</code>, <code>test_multi_drone_scalability.py</code>)</td><td class="num">3</td><td>Single- &amp; multi-drone scenario workflows plus <code>1 / 5 / 10</code> simulated drone workload DB &amp; FTS5 verification</td></tr>
+    <tr><td>LangChain Agent &amp; FastAPI/UI (<code>test_langchain_agent.py</code>, <code>test_fastapi_endpoints.py</code>)</td><td class="num">4</td><td>Offline simulation analyst + mocked Gemini <code>tool_calls</code> loop, all 10 REST endpoints + <code>404</code> checks + annotated JPEG + Streamlit module import</td></tr>
+  </tbody>
+</table>
+<p>
+  The remaining <code>194</code> uncovered lines (<code>7%</code>) sit primarily in optional <code>SecurityRepository</code> date/session filter combinations (<code>81%</code> coverage in <code>repository.py</code>), defensive error guards on unreadable JPEG re-encoding (<code>routes.py</code>), live <code>genai.Client</code> HTTP option initialization (<code>gemini_vision_provider.py</code>), and fallback query branches (<code>analyst_agent.py</code>)—left uncovered intentionally rather than inflated with artificial tests.
+</p>
+
+<h3>18.1 Module-Level Coverage Distribution (2,918 Statements Total)</h3>
+<table class="data-table">
+  <thead>
+    <tr><th>Package Scope</th><th class="num">Stmts</th><th class="num">Miss</th><th class="num">Cover</th><th>Uncovered Paths Justification</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>config.py</code>, <code>exceptions.py</code>, <code>logging_utils.py</code></td><td class="num">137</td><td class="num">3</td><td class="num">98%</td><td>Rare stream/exception branch lines</td></tr>
+    <tr><td><code>schemas/</code> (6 domain schema files) &amp; <code>simulation/</code></td><td class="num">792</td><td class="num">19</td><td class="num">98%</td><td>Minor defensive validator/range edges</td></tr>
+    <tr><td><code>ingestion/</code> &amp; <code>vision/</code> (5 providers/abstractions)</td><td class="num">630</td><td class="num">40</td><td class="num">94%</td><td>Live <code>genai.Client</code> setup &amp; disk-image fallback</td></tr>
+    <tr><td><code>context/</code> (tracker, Re-ID, manager) &amp; <code>alerts/</code></td><td class="num">574</td><td class="num">33</td><td class="num">94%</td><td>Sparse color fallback &amp; disabled-rule branches</td></tr>
+    <tr><td><code>storage/</code> (<code>database.py</code> + <code>repository.py</code>)</td><td class="num">265</td><td class="num">47</td><td class="num">82%</td><td>Optional date/session filter permutations</td></tr>
+    <tr><td><code>agent/</code>, <code>pipeline/</code> &amp; <code>api/</code></td><td class="num">476</td><td class="num">45</td><td class="num">91%</td><td>Live Gemini constructor &amp; corrupted JPEG 500 guard</td></tr>
+  </tbody>
+</table>
+
+<!-- ==================== SECTION 19 ==================== -->
+<h2 class="section-heading"><span class="sec-num-badge">19.</span> Evaluation Results, False-Positive Diagnosis &amp; Scalability Benchmarks</h2>
+<p>
+  Reproducible evaluation across all 8 ground-truth scenarios (<code>scripts/evaluate_pipeline.py</code>) and 1/5/10-drone stress runs (<code>scripts/benchmark_scalability.py</code>) quantify system accuracy and local throughput in offline deterministic simulation mode.
+</p>
+
+<h3>19.1 Investigation &amp; Fix of the Single False Positive (0.8889 &rarr; 1.0000 Precision)</h3>
+<div class="callout-warn">
+  <strong>False-Positive Root Cause:</strong> Initial acceptance evaluation reported <strong>Alert Precision = 0.8889</strong> (<code>8 TP, 1 FP</code>) and <strong>Alert Recall = 1.0000</strong> due to a spurious <code>loitering</code> alert (<code>RULE-LOITER-01</code>) in <code>multi_drone_property_patrol</code>. In that scenario, <code>DroneSecurityPipeline.run_scenario()</code> merged actor manifests across both <code>DRONE-01</code> and <code>DRONE-02</code> while <code>SimulationVisionProvider</code> indexed manifest entries solely by <code>frame_index</code>. Consequently, <code>DRONE-01</code> inherited <code>DRONE-02</code>'s later <code>frame_index=80..104</code> detections after a 2-frame gap, keeping track <code>TRK-DRONE-01-0001</code> alive for <code>10.0s &ge; 8.0s</code>. Adding <code>property_id</code> and <code>drone_id</code> keys to <code>SyntheticActorManifestEntry</code> and partitioning manifest lookup by <code>(property_id, drone_id, frame_index)</code> eliminated the false positive cleanly while keeping <code>RULE-LOITER-01</code> intact.
+</div>
+
+<table class="data-table">
+  <thead>
+    <tr><th>Evaluation Run Mode</th><th class="num">Precision</th><th class="num">Recall</th><th class="num">TP</th><th class="num">FP</th><th class="num">FN</th><th>Key Finding</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Initial Pre-Fix Audit (<code>2.0s</code> default)</td><td class="num"><strong>0.8889</strong></td><td class="num"><strong>1.0000</strong></td><td class="num">8</td><td class="num">1</td><td class="num">0</td><td>Manifest leakage caused spurious <code>loitering</code> FP on <code>DRONE-01</code></td></tr>
+    <tr><td>Post-Fix Default Sampling (<code>2.0s</code>)</td><td class="num"><strong>1.0000</strong></td><td class="num"><strong>1.0000</strong></td><td class="num">8</td><td class="num">0</td><td class="num">0</td><td>Clean Re-ID handover (<code>DRONE-01 &rarr; DRONE-02</code>); <code>5/5</code> low-light &amp; <code>6/6</code> occluded routed to <code>uncertain_anomaly</code></td></tr>
+    <tr><td>Coarser Sampling Ablation (<code>4.0s</code>)</td><td class="num"><strong>0.8750</strong></td><td class="num"><strong>0.8750</strong></td><td class="num">7</td><td class="num">1</td><td class="num">1</td><td>Halving frames cuts runtime ~2x but misses vehicle departure gap in <code>recurring_vehicle_recon</code></td></tr>
+  </tbody>
+</table>
+
+<h3>19.2 Per-Scenario Accuracy Breakdown (Post-Fix, 2.0s Default Sampling)</h3>
+<table class="data-table">
+  <thead>
+    <tr><th>Scenario ID</th><th class="num">Drones</th><th class="num">Frames</th><th>Confirmed / Uncertain</th><th class="num">Entities</th><th>Expected &amp; Actual Alerts</th><th class="num">Runtime (ms)</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>normal_delivery</code></td><td class="num">1</td><td class="num">21</td><td>13 / 0</td><td class="num">2</td><td><code>[]</code> (match)</td><td class="num">14.404</td></tr>
+    <tr><td><code>night_perimeter_intrusion</code></td><td class="num">1</td><td class="num">23</td><td>10 / 0</td><td class="num">1</td><td><code>loitering</code>, <code>zone_intrusion</code></td><td class="num">18.379</td></tr>
+    <tr><td><code>recurring_vehicle_recon</code></td><td class="num">1</td><td class="num">30</td><td>11 / 0</td><td class="num">1</td><td><code>recurring_visitor</code>, <code>zone_intrusion</code></td><td class="num">32.325</td></tr>
+    <tr><td><code>low_light_uncertain_sighting</code></td><td class="num">1</td><td class="num">16</td><td>0 / 5</td><td class="num">1</td><td><code>uncertain_anomaly</code></td><td class="num">13.478</td></tr>
+    <tr><td><code>multi_drone_property_patrol</code></td><td class="num">2</td><td class="num">40</td><td>7 / 0</td><td class="num">1</td><td><code>recurring_visitor</code>, <code>zone_intrusion</code></td><td class="num">30.734</td></tr>
+    <tr><td><code>multiple_vehicles</code></td><td class="num">1</td><td class="num">21</td><td>18 / 0</td><td class="num">2</td><td><code>[]</code> (match)</td><td class="num">21.871</td></tr>
+    <tr><td><code>partially_occluded_activity</code></td><td class="num">1</td><td class="num">16</td><td>0 / 6</td><td class="num">1</td><td><code>uncertain_anomaly</code></td><td class="num">11.538</td></tr>
+    <tr><td><code>empty_patrol</code></td><td class="num">1</td><td class="num">14</td><td>0 / 0</td><td class="num">0</td><td><code>[]</code> (match)</td><td class="num">14.445</td></tr>
+  </tbody>
+</table>
+
+<h3>19.3 Simulated 1, 5, and 10 Drone Scalability Benchmarks</h3>
+<table class="data-table">
+  <thead>
+    <tr><th class="num">Drones</th><th>Write Mode</th><th class="num">Frames</th><th class="num">Duration (ms)</th><th class="num">Throughput (fps)</th><th class="num">Mean / p95 Lat (ms)</th><th class="num">DB Insert (fps)</th><th class="num">Heap Peak (MB)</th></tr>
+  </thead>
+  <tbody>
+    <tr><td class="num">1</td><td><code>per_frame</code></td><td class="num">25</td><td class="num">25.86</td><td class="num">966.62</td><td class="num">1.029 / 2.685</td><td class="num">1,510.17</td><td class="num">0.140</td></tr>
+    <tr><td class="num">1</td><td><code>batched</code></td><td class="num">25</td><td class="num">16.76</td><td class="num">1,491.95</td><td class="num">0.268 / 0.584</td><td class="num">2,518.92</td><td class="num">0.163</td></tr>
+    <tr><td class="num">5</td><td><code>per_frame</code></td><td class="num">125</td><td class="num">139.84</td><td class="num">893.87</td><td class="num">1.111 / 1.982</td><td class="num">1,324.90</td><td class="num">0.569</td></tr>
+    <tr><td class="num">5</td><td><code>batched</code></td><td class="num">125</td><td class="num">78.81</td><td class="num">1,585.99</td><td class="num">0.288 / 0.655</td><td class="num">2,995.02</td><td class="num">0.701</td></tr>
+    <tr><td class="num">10</td><td><code>per_frame</code></td><td class="num">250</td><td class="num">390.74</td><td class="num">639.81</td><td class="num">1.551 / 2.953</td><td class="num">959.27</td><td class="num">1.122</td></tr>
+    <tr><td class="num">10</td><td><code>batched</code></td><td class="num">250</td><td class="num">221.69</td><td class="num">1,127.70</td><td class="num">0.392 / 0.892</td><td class="num">2,072.16</td><td class="num">1.385</td></tr>
+  </tbody>
+</table>
+
+<div class="figure-box">
+  <svg viewBox="0 0 880 185" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="1, 5, and 10 Drone Simulated Throughput Benchmark Chart">
+    <!-- Left Chart: Throughput FPS -->
+    <text x="220" y="16" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0F172A">Simulated Pipeline Throughput (frames/s — higher is better)</text>
+    <line x1="65" y1="30" x2="65" y2="142" stroke="#64748B" stroke-width="1"/>
+    <line x1="65" y1="142" x2="415" y2="142" stroke="#64748B" stroke-width="1"/>
+    <!-- Bars (Max 1700 fps -> height 105) -->
+    <!-- 1 Drone -->
+    <rect x="88" y="82" width="32" height="60" fill="#94A3B8"/>
+    <text x="104" y="78" text-anchor="middle" font-size="7.5" fill="#334155">967</text>
+    <rect x="124" y="50" width="32" height="92" fill="#1E3A8A"/>
+    <text x="140" y="46" text-anchor="middle" font-size="7.5" font-weight="700" fill="#1E3A8A">1,492</text>
+    <text x="122" y="155" text-anchor="middle" font-size="8.2" font-weight="700" fill="#334155">1 Drone (25f)</text>
+    <!-- 5 Drones -->
+    <rect x="200" y="87" width="32" height="55" fill="#94A3B8"/>
+    <text x="216" y="83" text-anchor="middle" font-size="7.5" fill="#334155">894</text>
+    <rect x="236" y="44" width="32" height="98" fill="#1E3A8A"/>
+    <text x="252" y="40" text-anchor="middle" font-size="7.5" font-weight="700" fill="#1E3A8A">1,586</text>
+    <text x="234" y="155" text-anchor="middle" font-size="8.2" font-weight="700" fill="#334155">5 Drones (125f)</text>
+    <!-- 10 Drones -->
+    <rect x="312" y="103" width="32" height="39" fill="#94A3B8"/>
+    <text x="328" y="99" text-anchor="middle" font-size="7.5" fill="#334155">640</text>
+    <rect x="348" y="72" width="32" height="70" fill="#1E3A8A"/>
+    <text x="364" y="68" text-anchor="middle" font-size="7.5" font-weight="700" fill="#1E3A8A">1,128</text>
+    <text x="346" y="155" text-anchor="middle" font-size="8.2" font-weight="700" fill="#334155">10 Drones (250f)</text>
+
+    <!-- Right Chart: p95 Per-Frame Latency -->
+    <text x="665" y="16" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0F172A">Simulated p95 Per-Frame Latency (ms — lower is better)</text>
+    <line x1="490" y1="30" x2="490" y2="142" stroke="#64748B" stroke-width="1"/>
+    <line x1="490" y1="142" x2="855" y2="142" stroke="#64748B" stroke-width="1"/>
+    <!-- Max 3.2 ms -> height 100 -->
+    <rect x="520" y="58" width="32" height="84" fill="#F59E0B"/>
+    <text x="536" y="54" text-anchor="middle" font-size="7.5" fill="#92400E">2.685</text>
+    <rect x="556" y="124" width="32" height="18" fill="#0284C7"/>
+    <text x="572" y="120" text-anchor="middle" font-size="7.5" font-weight="700" fill="#0284C7">0.584</text>
+    <text x="554" y="155" text-anchor="middle" font-size="8.2" font-weight="700" fill="#334155">1 Drone</text>
+
+    <rect x="635" y="80" width="32" height="62" fill="#F59E0B"/>
+    <text x="651" y="76" text-anchor="middle" font-size="7.5" fill="#92400E">1.982</text>
+    <rect x="671" y="121" width="32" height="21" fill="#0284C7"/>
+    <text x="687" y="117" text-anchor="middle" font-size="7.5" font-weight="700" fill="#0284C7">0.655</text>
+    <text x="669" y="155" text-anchor="middle" font-size="8.2" font-weight="700" fill="#334155">5 Drones</text>
+
+    <rect x="750" y="50" width="32" height="92" fill="#F59E0B"/>
+    <text x="766" y="46" text-anchor="middle" font-size="7.5" fill="#92400E">2.953</text>
+    <rect x="786" y="114" width="32" height="28" fill="#0284C7"/>
+    <text x="802" y="110" text-anchor="middle" font-size="7.5" font-weight="700" fill="#0284C7">0.892</text>
+    <text x="784" y="155" text-anchor="middle" font-size="8.2" font-weight="700" fill="#334155">10 Drones</text>
+
+    <!-- Legend -->
+    <rect x="195" y="168" width="10" height="10" fill="#94A3B8"/>
+    <text x="209" y="177" font-size="7.8" fill="#334155">per_frame Throughput</text>
+    <rect x="310" y="168" width="10" height="10" fill="#1E3A8A"/>
+    <text x="324" y="177" font-size="7.8" fill="#334155">batched Throughput</text>
+    <rect x="520" y="168" width="10" height="10" fill="#F59E0B"/>
+    <text x="534" y="177" font-size="7.8" fill="#334155">per_frame p95 (ms)</text>
+    <rect x="645" y="168" width="10" height="10" fill="#0284C7"/>
+    <text x="659" y="177" font-size="7.8" fill="#334155">batched p95 (ms)</text>
+  </svg>
+  <div class="figure-caption">Figure 9: Simulated 1, 5, and 10 drone throughput &amp; p95 latency comparing per-frame vs. single-transaction batched SQLite WAL writes.</div>
+</div>
+
+<!-- ==================== SECTION 20 ==================== -->
+<h2 class="section-heading"><span class="sec-num-badge">20.</span> Limitations, Future Work, Windows Setup &amp; References</h2>
+
+<h3>20.1 Technical Limitations &amp; Roadmap</h3>
+<ul>
+  <li><strong>Unverified Live Remote Gemini API Path:</strong> Schema bindings and retries pass mocked tests, but live remote API inference latency (~<code>300–2000 ms/frame</code>) and rate limits await configured credentials (roadmap P0: execute <code>@pytest.mark.live_api</code> smoke suite).</li>
+  <li><strong>Synthetic Data vs. Physical Drone Streams:</strong> OpenCV synthetic 2D scenes evaluate deterministic pipeline correctness; real aerial feeds introduce motion blur, glare, perspective shift, and radio packet loss (P1–P3: async worker queues, RTSP/MAVLink ingest adapters).</li>
+  <li><strong>Axis-Aligned Zones &amp; Heuristic Color Features:</strong> <code>ZoneBounds</code> models rectangular boxes and tangent-plane coordinates; HSV histograms remain sensitive to harsh lighting shifts (P1–P2: Shapely polygon geofences, IANA timezone rules, MobileCLIP/SigLIP crop embeddings).</li>
+</ul>
+
+<h3>20.2 Verified Windows Setup &amp; Execution Commands</h3>
+<pre># Install editable package &amp; dependencies in Python .venv, then run tests
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+Copy-Item .env.example .env
+.\.venv\Scripts\python.exe -m pytest --cov=drone_security --cov-report=term-missing
+
+# One-click Windows launch (FastAPI :8000 + Streamlit :8501 + Browser) and clean shutdown
+.\start_project.bat
+.\stop_project.bat
+
+# CLI Demo, Evaluation &amp; Benchmarks
+.\.venv\Scripts\python.exe scripts/run_demo.py --scenario recurring_vehicle_recon
+.\.venv\Scripts\python.exe scripts/evaluate_pipeline.py
+.\.venv\Scripts\python.exe scripts/benchmark_scalability.py</pre>
+
+<h3>20.3 Official Documentation &amp; Technical References</h3>
+<table class="data-table">
+  <thead>
+    <tr><th>Technology / Standard</th><th>Installed Version</th><th>Official Resource Reference</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Google Gen AI Python SDK (<code>google-genai</code>)</td><td><code>3.6.1</code></td><td><code>https://ai.google.dev/gemini-api/docs</code> &amp; <code>https://googleapis.github.io/python-genai/</code></td></tr>
+    <tr><td>LangChain &amp; Google GenAI Integration</td><td><code>1.5.2</code> / <code>4.5.3</code></td><td><code>https://python.langchain.com/docs/</code></td></tr>
+    <tr><td>OpenCV (<code>opencv-python-headless</code>)</td><td><code>5.1.0.95</code></td><td><code>https://docs.opencv.org/</code></td></tr>
+    <tr><td>Pydantic v2 &amp; Pydantic Settings</td><td><code>2.14.4</code> / <code>2.16.3</code></td><td><code>https://docs.pydantic.dev/latest/</code></td></tr>
+    <tr><td>SQLite WAL Mode &amp; FTS5 Extension</td><td>Python stdlib</td><td><code>https://www.sqlite.org/wal.html</code> &amp; <code>https://www.sqlite.org/fts5.html</code></td></tr>
+    <tr><td>FastAPI &amp; Uvicorn</td><td><code>0.165.0</code> / <code>0.54.0</code></td><td><code>https://fastapi.tiangolo.com/</code></td></tr>
+    <tr><td>Streamlit</td><td><code>1.67.0</code></td><td><code>https://docs.streamlit.io/</code></td></tr>
+    <tr><td>Pytest, Coverage &amp; Ruff</td><td><code>9.2.0</code> / <code>7.1.0</code> / <code>0.17.6</code></td><td><code>https://docs.pytest.org/</code> &amp; <code>https://docs.astral.sh/ruff/</code></td></tr>
+  </tbody>
+</table>
+
+<h3>20.4 Simulation vs. Real-World Deployment Boundary &amp; Submission Summary</h3>
+<div class="callout">
+  <strong>Simulation Benchmark Distinction:</strong> All throughput (<code>1,127.70</code> frames/s batched across 10 simulated drones) and precision/recall scores reflect offline deterministic Python + OpenCV + SQLite WAL workloads. Production operation with live <code>gemini-3.8-flash</code> API inference introduces network RTT (~<code>300–2,000 ms/frame</code>) and API quota gating—handled architecturally by <code>VisionAnalyzer</code>'s SHA-256 identical-frame cache and exponential-backoff retry layer.
+</div>
+<table class="data-table">
+  <thead>
+    <tr><th>Submission Artifact / Gate</th><th>Verification Status</th><th>Observed Result</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>All 8 Development Phases</td><td>Verified Complete</td><td><code>58</code> Python files (<code>9,055</code> LOC) cleanly integrated across ingestion, VLM, tracking, alerts, storage, API, UI</td></tr>
+    <tr><td>Automated Regression &amp; Lint</td><td>Passed Zero Errors</td><td><code>39 passed, 0 failed, 0 skipped</code>; <code>93%</code> coverage (<code>2,918</code> stmts); <code>ruff</code> &amp; <code>pip check</code> clean</td></tr>
+    <tr><td>Evaluation &amp; False-Positive Fix</td><td>Verified Reproducible</td><td>Precision improved <code>0.8889 &rarr; 1.0000</code>, Recall <code>1.0000</code> (<code>TP=8, FP=0, FN=0</code>)</td></tr>
+    <tr><td>Windows Launcher &amp; UI Console</td><td>Verified End-to-End</td><td><code>start_project.bat</code> / <code>stop_project.bat</code>; interactive FastAPI (<code>:8000</code>) + Streamlit (<code>:8501</code>) session verified</td></tr>
+    <tr><td>GitHub Repository Hygiene</td><td>Verified Clean</td><td>Zero committed secrets/PII, <code>.env</code>/<code>.venv</code>/DBs ignored via <code>.gitignore</code>; pushed to <code>main</code></td></tr>
+  </tbody>
+</table>
+
+</body>
+</html>
