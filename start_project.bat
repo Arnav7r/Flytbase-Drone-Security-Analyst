@@ -73,6 +73,7 @@ echo [4/5] Starting Streamlit dashboard on http://127.0.0.1:8501 ...
 powershell -NoProfile -Command "if (Get-NetTCPConnection -LocalPort 8501 -State Listen -ErrorAction SilentlyContinue) { exit 0 } else { exit 1 }"
 if %errorlevel%==0 goto :streamlit_already_running
 
+if not defined DRONE_SECURITY_API_URL set "DRONE_SECURITY_API_URL=http://127.0.0.1:8000"
 ver >nul
 start "FlytBase Streamlit Dashboard - 8501" "%VENV_PYTHON%" -m streamlit run dashboard/app.py --server.port 8501 --server.address 127.0.0.1 --server.headless true --browser.gatherUsageStats false
 if errorlevel 1 (

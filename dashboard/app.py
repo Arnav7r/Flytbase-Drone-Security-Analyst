@@ -9,7 +9,7 @@ import httpx
 import streamlit as st
 
 
-def resolve_api_base_url(default: str = "http://127.0.0.1:8000") -> str:
+def resolve_api_base_url(default: str = "") -> str:
     """Resolve the FastAPI backend URL from Streamlit secrets or environment variables."""
     secret_keys = ("DRONE_SECURITY_API_URL", "API_BASE_URL", "BACKEND_URL")
     try:
@@ -30,10 +30,7 @@ def resolve_api_base_url(default: str = "http://127.0.0.1:8000") -> str:
         if env_val and env_val.strip():
             return env_val.strip().rstrip("/")
 
-    return default.rstrip("/")
-
-
-API_BASE_URL = resolve_api_base_url()
+    return default.strip().rstrip("/")
 
 
 def _api_get(base_url: str, path: str, params: dict[str, Any] | None = None) -> Any:
@@ -60,7 +57,19 @@ def render_dashboard() -> None:
     configured_url = resolve_api_base_url()
     with st.sidebar:
         st.header("System Controls")
-        base_url = st.text_input("FastAPI Backend URL", value=configured_url).strip().rstrip("/")
+        base_url = st.text_input(
+            "FastAPI Backend URL",
+            value=configured_url,
+            placeholder="https://your-service.onrender.com",
+        ).strip().rstrip("/")
+
+        if not base_url:
+            st.warning("No FastAPI backend URL configured.")
+            st.info(
+                "Set `DRONE_SECURITY_API_URL` in Streamlit Secrets (`App Settings -> Secrets`) "
+                "or environment variables, or paste your deployed Render URL above."
+            )
+            return
 
         try:
             health = _api_get(base_url, "/health")
@@ -71,8 +80,8 @@ def render_dashboard() -> None:
         except Exception as exc:
             st.error(f"Backend unreachable at {base_url}: {exc}")
             st.info(
-                "Configure `DRONE_SECURITY_API_URL` in Streamlit Secrets or environment variables "
-                "(or run FastAPI locally with `uvicorn drone_security.api.main:app --port 8000`)."
+                "Verify `DRONE_SECURITY_API_URL` points to your running Render FastAPI service "
+                "and check `/health`."
             )
             return
 

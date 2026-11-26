@@ -6,6 +6,13 @@ services:
     buildCommand: pip install -r requirements.txt
     startCommand: uvicorn drone_security.api.main:app --host 0.0.0.0 --port $PORT
     healthCheckPath: /health
+    # To enable persistent SQLite & evidence storage on Render Starter+ plans,
+    # change plan above to 'starter' and uncomment the persistent disk block below
+    # (and point DATA_DIR, SQLITE_DB_PATH, FRAMES_DIR to /var/data):
+    # disk:
+    #   name: drone-security-data
+    #   mountPath: /var/data
+    #   sizeGB: 1
     envVars:
       - key: PYTHON_VERSION
         value: 3.12.8

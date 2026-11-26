@@ -163,9 +163,17 @@ def test_cors_and_streamlit_backend_url_configuration(project_root: Path, tmp_pa
             assert module.resolve_api_base_url() == "https://demo-api.onrender.com"
 
     with patch.dict(os.environ, {}, clear=False):
-        os.environ.pop("DRONE_SECURITY_API_URL", None)
+        for k in ("DRONE_SECURITY_API_URL", "API_BASE_URL", "BACKEND_URL"):
+            os.environ.pop(k, None)
+        with patch.object(module.st, "secrets", {}):
+            assert module.resolve_api_base_url() == ""
         with patch.object(module.st, "secrets", {"DRONE_SECURITY_API_URL": "https://secret-api.onrender.com/"}):
             assert module.resolve_api_base_url() == "https://secret-api.onrender.com"
+
+    custom_dir = tmp_path / "persistent_disk"
+    derived = AppSettings(_env_file=None, data_dir=custom_dir)
+    assert derived.sqlite_db_path == custom_dir / "drone_security.db"
+    assert derived.frames_dir == custom_dir / "frames"
 
 
 def test_dashboard_module_loads_cleanly(project_root: Path) -> None:

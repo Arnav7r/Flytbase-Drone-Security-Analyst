@@ -5,7 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Literal
 
-from pydantic import Field
+from pydantic import Field, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from drone_security.exceptions import ConfigurationError
@@ -138,6 +138,16 @@ class AppSettings(BaseSettings):
             for origin in self.cors_allowed_origins.split(",")
             if origin.strip()
         ]
+
+    @model_validator(mode="after")
+    def _align_storage_paths(self) -> AppSettings:
+        """Align sqlite_db_path and frames_dir under data_dir when data_dir is customized."""
+        if "data_dir" in self.model_fields_set:
+            if "sqlite_db_path" not in self.model_fields_set:
+                self.sqlite_db_path = self.data_dir / "drone_security.db"
+            if "frames_dir" not in self.model_fields_set:
+                self.frames_dir = self.data_dir / "frames"
+        return self
 
     def ensure_runtime_dirs(self) -> None:
         """Create local runtime directories for DB and frame storage if absent."""
