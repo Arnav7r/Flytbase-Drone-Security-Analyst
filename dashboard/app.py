@@ -8,11 +8,36 @@ from typing import Any
 import httpx
 import streamlit as st
 
-API_BASE_URL = os.environ.get("DRONE_SECURITY_API_URL", "http://127.0.0.1:8000").rstrip("/")
+
+def resolve_api_base_url(default: str = "http://127.0.0.1:8000") -> str:
+    """Resolve the FastAPI backend URL from Streamlit secrets or environment variables."""
+    secret_keys = ("DRONE_SECURITY_API_URL", "API_BASE_URL", "BACKEND_URL")
+    try:
+        for key in secret_keys:
+            val = st.secrets.get(key)
+            if isinstance(val, str) and val.strip():
+                return val.strip().rstrip("/")
+        backend_section = st.secrets.get("backend")
+        if isinstance(backend_section, dict):
+            nested_url = backend_section.get("url")
+            if isinstance(nested_url, str) and nested_url.strip():
+                return nested_url.strip().rstrip("/")
+    except Exception:
+        pass
+
+    for key in secret_keys:
+        env_val = os.environ.get(key)
+        if env_val and env_val.strip():
+            return env_val.strip().rstrip("/")
+
+    return default.rstrip("/")
+
+
+API_BASE_URL = resolve_api_base_url()
 
 
 def _api_get(base_url: str, path: str, params: dict[str, Any] | None = None) -> Any:
-    resp = httpx.get(f"{base_url}{path}", params=params, timeout=30.0)
+    resp = httpx.get(f"{base_url}{path}", params=params, timeout=45.0)
     resp.raise_for_status()
     return resp.json()
 
@@ -32,9 +57,10 @@ def render_dashboard() -> None:
     )
     st.title("FlytBase Drone Security Analyst Console")
 
+    configured_url = resolve_api_base_url()
     with st.sidebar:
         st.header("System Controls")
-        base_url = st.text_input("FastAPI Backend URL", value=API_BASE_URL).rstrip("/")
+        base_url = st.text_input("FastAPI Backend URL", value=configured_url).strip().rstrip("/")
 
         try:
             health = _api_get(base_url, "/health")
@@ -44,7 +70,10 @@ def render_dashboard() -> None:
             )
         except Exception as exc:
             st.error(f"Backend unreachable at {base_url}: {exc}")
-            st.info("Start FastAPI with: `uvicorn drone_security.api.main:app --port 8000`")
+            st.info(
+                "Configure `DRONE_SECURITY_API_URL` in Streamlit Secrets or environment variables "
+                "(or run FastAPI locally with `uvicorn drone_security.api.main:app --port 8000`)."
+            )
             return
 
         scenarios = _api_get(base_url, "/scenarios")
@@ -97,8 +126,9 @@ def render_dashboard() -> None:
                 show_annotated = st.checkbox("Show Bounding Box Overlays", value=True)
                 img_url = f"{base_url}/frames/{selected_fid}/image?annotated={'true' if show_annotated else 'false'}"
                 try:
-                    img_bytes = httpx.get(img_url, timeout=15.0).content
-                    st.image(img_bytes, caption=f"{selected_fid} ({details['camera_zone']})", use_container_width=True)
+                    img_resp = httpx.get(img_url, timeout=30.0)
+                    img_resp.raise_for_status()
+                    st.image(img_resp.content, caption=f"{selected_fid} ({details['camera_zone']})", use_container_width=True)
                 except Exception as exc:
                     st.warning(f"Image preview unavailable: {exc}")
 

@@ -1,0 +1,45 @@
+services:
+  - type: web
+    name: flytbase-drone-security-api
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn drone_security.api.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: PYTHONPATH
+        value: src
+      - key: APP_ENV
+        value: production
+      - key: LOG_LEVEL
+        value: INFO
+      - key: LOG_FORMAT
+        value: json
+      # Default Render disk is ephemeral. Mount a Persistent Disk (e.g., /var/data)
+      # and point DATA_DIR, SQLITE_DB_PATH, and FRAMES_DIR to it for durable state.
+      - key: DATA_DIR
+        value: ./data
+      - key: SQLITE_DB_PATH
+        value: ./data/drone_security.db
+      - key: FRAMES_DIR
+        value: ./data/frames
+      - key: PROPERTY_ZONES_CONFIG
+        value: ./configs/property_zones.yaml
+      - key: ALERT_RULES_CONFIG
+        value: ./configs/alert_rules.yaml
+      - key: VLM_PROVIDER
+        value: simulation
+      - key: AGENT_LLM_PROVIDER
+        value: simulation
+      - key: CORS_ALLOWED_ORIGINS
+        value: ""
+      - key: CORS_ALLOW_ORIGIN_REGEX
+        value: ^https://[a-zA-Z0-9-]+\.streamlit\.app$
+      - key: GEMINI_VLM_API_KEY
+        sync: false
+      - key: LANGCHAIN_GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false

@@ -29,6 +29,17 @@ class SimulateIngestRequest(BaseModel):
     video_format: VideoFormat = VideoFormat.MP4
 
 
+@router.get("/")
+def root_info() -> dict[str, str]:
+    """Return basic API metadata and documentation paths."""
+    return {
+        "service": "FlytBase Drone Security Analyst API",
+        "status": "ok",
+        "health_url": "/health",
+        "docs_url": "/docs",
+    }
+
+
 @router.get("/health")
 def health(request: Request) -> dict[str, Any]:
     """Return service status and independent VLM / LangChain LLM configurations."""

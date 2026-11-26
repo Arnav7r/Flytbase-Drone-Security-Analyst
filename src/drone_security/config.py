@@ -121,8 +121,23 @@ class AppSettings(BaseSettings):
 
     gemini_api_key: str | None = Field(default=None, alias="GEMINI_API_KEY")
 
+    cors_allowed_origins: str = Field(default="", alias="CORS_ALLOWED_ORIGINS")
+    cors_origin_regex: str | None = Field(
+        default=r"^https://[a-zA-Z0-9-]+\.streamlit\.app$",
+        alias="CORS_ALLOW_ORIGIN_REGEX",
+    )
+
     vlm: VLMConfig = Field(default_factory=VLMConfig)
     agent_llm: AgentLLMConfig = Field(default_factory=AgentLLMConfig)
+
+    @property
+    def parsed_cors_origins(self) -> list[str]:
+        """Parse comma-separated CORS allowed origins into normalized origin strings."""
+        return [
+            origin.strip().rstrip("/")
+            for origin in self.cors_allowed_origins.split(",")
+            if origin.strip()
+        ]
 
     def ensure_runtime_dirs(self) -> None:
         """Create local runtime directories for DB and frame storage if absent."""

@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import importlib.util
+import os
 from pathlib import Path
+from unittest.mock import patch
 
 from fastapi.testclient import TestClient
 
@@ -26,7 +28,11 @@ def test_fastapi_endpoints_end_to_end(project_root: Path, tmp_path: Path) -> Non
     app = create_app(settings)
 
     with TestClient(app) as client:
-        # 1. Health & scenarios
+        # 1. Root, health & scenarios
+        root = client.get("/")
+        assert root.status_code == 200
+        assert root.json()["health_url"] == "/health"
+
         health = client.get("/health")
         assert health.status_code == 200
         assert health.json()["vlm_provider"] == "simulation"
@@ -103,6 +109,63 @@ def test_fastapi_endpoints_end_to_end(project_root: Path, tmp_path: Path) -> Non
         )
         assert agent_res.status_code == 200
         assert len(agent_res.json()["citations"]) > 0
+
+
+def test_cors_and_streamlit_backend_url_configuration(project_root: Path, tmp_path: Path) -> None:
+    """Verify CORS headers for Streamlit Cloud origins and env/secrets URL resolution."""
+    settings = AppSettings(
+        _env_file=None,
+        data_dir=tmp_path / "data",
+        sqlite_db_path=tmp_path / "data" / "cors_test.db",
+        frames_dir=tmp_path / "data" / "frames",
+        property_zones_config=project_root / "configs" / "property_zones.yaml",
+        alert_rules_config=project_root / "configs" / "alert_rules.yaml",
+        cors_allowed_origins="https://custom-portal.example.com/",
+        cors_origin_regex=r"^https://[a-zA-Z0-9-]+\.streamlit\.app$",
+        vlm=VLMConfig(_env_file=None, provider="simulation"),
+        agent_llm=AgentLLMConfig(_env_file=None, provider="simulation"),
+    )
+    app = create_app(settings)
+
+    with TestClient(app) as client:
+        res_streamlit = client.options(
+            "/health",
+            headers={
+                "Origin": "https://flytbase-security.streamlit.app",
+                "Access-Control-Request-Method": "GET",
+            },
+        )
+        assert res_streamlit.status_code == 200
+        assert res_streamlit.headers.get("access-control-allow-origin") == "https://flytbase-security.streamlit.app"
+
+        res_explicit = client.get(
+            "/health",
+            headers={"Origin": "https://custom-portal.example.com"},
+        )
+        assert res_explicit.status_code == 200
+        assert res_explicit.headers.get("access-control-allow-origin") == "https://custom-portal.example.com"
+
+        res_blocked = client.get(
+            "/health",
+            headers={"Origin": "https://unauthorized.invalid"},
+        )
+        assert res_blocked.status_code == 200
+        assert "access-control-allow-origin" not in res_blocked.headers
+
+    spec = importlib.util.spec_from_file_location("dashboard_app", project_root / "dashboard" / "app.py")
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    assert hasattr(module, "render_dashboard")
+
+    with patch.dict(os.environ, {"DRONE_SECURITY_API_URL": "https://demo-api.onrender.com/"}, clear=False):
+        with patch.object(module.st, "secrets", {}):
+            assert module.resolve_api_base_url() == "https://demo-api.onrender.com"
+
+    with patch.dict(os.environ, {}, clear=False):
+        os.environ.pop("DRONE_SECURITY_API_URL", None)
+        with patch.object(module.st, "secrets", {"DRONE_SECURITY_API_URL": "https://secret-api.onrender.com/"}):
+            assert module.resolve_api_base_url() == "https://secret-api.onrender.com"
 
 
 def test_dashboard_module_loads_cleanly(project_root: Path) -> None:

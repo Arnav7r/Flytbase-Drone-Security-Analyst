@@ -2,10 +2,13 @@
 
 from __future__ import annotations
 
+import os
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
+import uvicorn
 from fastapi import FastAPI, Request
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from drone_security.agent.analyst_agent import SecurityAnalystAgent
@@ -45,6 +48,16 @@ def create_app(settings: AppSettings | None = None) -> FastAPI:
         lifespan=lifespan,
     )
 
+    cors_regex = (resolved_settings.cors_origin_regex or "").strip() or None
+    app_instance.add_middleware(
+        CORSMiddleware,
+        allow_origins=resolved_settings.parsed_cors_origins,
+        allow_origin_regex=cors_regex,
+        allow_credentials=False,
+        allow_methods=["GET", "POST", "OPTIONS"],
+        allow_headers=["*"],
+    )
+
     @app_instance.exception_handler(DroneSecurityError)
     async def domain_error_handler(_: Request, exc: DroneSecurityError) -> JSONResponse:
         return JSONResponse(status_code=400, content=exc.to_dict())
@@ -54,3 +67,11 @@ def create_app(settings: AppSettings | None = None) -> FastAPI:
 
 
 app = create_app()
+
+
+if __name__ == "__main__":
+    uvicorn.run(
+        "drone_security.api.main:app",
+        host=os.environ.get("HOST", "0.0.0.0"),
+        port=int(os.environ.get("PORT", "8000")),
+    )
